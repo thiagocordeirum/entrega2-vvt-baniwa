@@ -70,6 +70,22 @@ class PaginaBase:
         except TimeoutException:
             return False
 
+    def esperar_um_dos_textos(self, opcoes):
+        """Aguarda qualquer um dos textos aparecer; devolve o que apareceu.
+
+        Serve para telas cuja carga termina em mais de um desfecho possível
+        (dados, vazio ou erro): esperar pelo desfecho, e não por um prazo
+        fixo, é o que mantém o teste rápido e não-frágil.
+        """
+        try:
+            self.espera.until(
+                lambda _: any(texto in self.texto_da_pagina for texto in opcoes)
+            )
+        except TimeoutException:
+            return None
+        texto_atual = self.texto_da_pagina
+        return next((texto for texto in opcoes if texto in texto_atual), None)
+
     @property
     def texto_da_pagina(self):
         return self.elemento((By.TAG_NAME, "body")).text

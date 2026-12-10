@@ -91,8 +91,12 @@ def test_regras_do_firestore_negam_os_dados_mesmo_com_a_tela_aberta(navegador):
     pagina = PaginaPainel(navegador).abrir("/admin/eventos")
     assert pagina.painel_renderizado() is True
 
-    texto = pagina.texto_da_pagina
-    assert "Nenhum evento cadastrado" in texto or "Não foi possível carregar" in texto
+    # A carga termina em "vazio" ou em "erro" conforme o tempo de resposta do
+    # Firestore; o que importa é que em nenhum dos dois caso chega dado real.
+    desfecho = pagina.esperar_um_dos_textos(
+        ["Nenhum evento cadastrado", "Não foi possível carregar"]
+    )
+    assert desfecho is not None, f"a carga nao terminou: {pagina.texto_da_pagina!r}"
 
 
 def test_sair_do_sistema_nao_aparece_para_quem_nao_tem_sessao(navegador):

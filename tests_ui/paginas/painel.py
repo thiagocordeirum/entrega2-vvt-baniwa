@@ -8,7 +8,10 @@ from tests_ui.paginas.base import PaginaBase
 class PaginaPainel(PaginaBase):
     caminho = "/admin"
 
-    MENU_LATERAL = (By.XPATH, "//*[contains(text(),'GESTÃO DE EQUIPE')]")
+    # Atributo estrutural do componente de menu lateral. Preferido ao texto
+    # porque o site aplica text-transform: uppercase por CSS -- o DOM guarda
+    # "Gestão de Equipe", e um seletor pelo texto visível não casaria.
+    MENU_LATERAL = (By.CSS_SELECTOR, "[data-sidebar]")
     SAIR = (By.XPATH, "//*[contains(text(),'Sair do Sistema')]")
     CARREGANDO = (By.XPATH, "//*[contains(text(),'Carregando')]")
 

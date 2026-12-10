@@ -37,9 +37,15 @@ class PaginaLogin(PaginaBase):
     # --- validação nativa do navegador (sem ida ao servidor) ----------------
 
     def formulario_valido(self):
-        """Veredito da validação nativa do HTML para o estado atual."""
+        """Veredito da validação nativa do HTML para o estado atual.
+
+        Espera o formulário existir antes de consultar: num aplicativo de
+        página única o documento chega antes do React montar a tela, e
+        consultar cedo demais devolveria null.
+        """
+        formulario = self.elemento(self.FORMULARIO)
         return self.navegador.execute_script(
-            "return document.querySelector('form').checkValidity();"
+            "return arguments[0].checkValidity();", formulario
         )
 
     def mensagem_de_validacao(self, seletor):

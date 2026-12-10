@@ -36,9 +36,13 @@ class PaginaContato(PaginaBase):
         return self
 
     def formulario_valido(self):
-        """Veredito da validação nativa — o que o sistema aceitaria enviar."""
+        """Veredito da validação nativa — o que o sistema aceitaria enviar.
+
+        Espera o formulário montar antes de consultar (ver login.py).
+        """
+        formulario = self.elemento(self.FORMULARIO)
         return self.navegador.execute_script(
-            "return document.querySelector('form').checkValidity();"
+            "return arguments[0].checkValidity();", formulario
         )
 
     def campo_valido(self, campo):
