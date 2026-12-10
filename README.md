@@ -163,9 +163,9 @@ Itens extras entregues, com a evidência de cada um:
 |---|---|---|
 | **Testes de unidade** | `tests_unidade/` | 83 testes cobrindo **4 módulos**: `suporte/rotas.py`, `suporte/validacao.py`, `suporte/firebase.py` e `suporte/http_cliente.py` |
 | **TDD** | histórico de commits | ciclo red-green-refactor completo em **2 funcionalidades** — ver abaixo |
-| **Cobertura de código** | [`evidencias/cobertura.txt`](evidencias/cobertura.txt) | **87%** de comandos em `suporte/` — acima da meta de 70%. `rotas.py`, `validacao.py` e `firebase.py` em **100%**. Medido com o módulo `trace` da biblioteca padrão; o CI repete com `coverage.py` e falha abaixo de 70% |
+| **Cobertura de código** | [`evidencias/cobertura.txt`](evidencias/cobertura.txt) | **90% de comandos e de ramos**, medido com `coverage.py` no pipeline de CI (`Required test coverage of 70% reached. Total coverage: 90.00%`). `rotas.py`, `validacao.py` e `firebase.py` em **100%**. O portão `--cov-fail-under=70` passa a cada push |
 | **Mocks ou stubs** | `tests_unidade/test_firebase_com_mock.py` | a **rede** (Identity Toolkit e Firestore) é isolada com `unittest.mock.patch`; 11 testes rodam sem conexão e exercitam caminhos caros de provocar, como um 503 do provedor |
-| **Pipeline de CI/CD** | [`.github/workflows/testes.yml`](.github/workflows/testes.yml) | dois jobs (unidade+API, interface) a cada push e pull request, com cobertura obrigatória e publicação dos relatórios como artefato. **Badge de status no topo deste README** |
+| **Pipeline de CI/CD** | [`.github/workflows/testes.yml`](.github/workflows/testes.yml) · [execução](https://github.com/thiagocordeirum/entrega2-vvt-baniwa/actions) | dois jobs (unidade+API, interface) a cada push e pull request. **Ambos verdes** no runner limpo, o que também prova que as instruções de instalação deste README funcionam do zero. Badge de status no topo |
 | **Mutation testing** | [`evidencias/mutacao.txt`](evidencias/mutacao.txt), ferramenta em [`tools/mutacao.py`](tools/mutacao.py) | **11 de 11 mutantes mortos (100%)**. A primeira execução matou 8 de 11; os 3 sobreviventes apontaram lacunas reais, que foram fechadas com novos testes — ver abaixo |
 | **Relatório de qualidade** | [`RELATORIO_QUALIDADE.md`](RELATORIO_QUALIDADE.md) | métricas consolidadas, os 9 defeitos com status, o relatório completo do **DEF-009** (novo) e análise crítica |
 

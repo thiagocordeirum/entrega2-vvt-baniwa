@@ -32,3 +32,35 @@ modulo deixa de ser executada.
 
 config.py tem uma linha descoberta: o ramo de url() para caminho
 diferente de "/", usado so' pela suite de API.
+
+
+================================================================================
+MEDICAO COM coverage.py NO PIPELINE DE INTEGRACAO CONTINUA
+================================================================================
+
+A medicao acima usa o modulo `trace` da biblioteca padrao, porque o ambiente
+local nao permite instalar pytest-cov. O pipeline de CI instala
+requirements.txt num runner limpo e repete a medicao com coverage.py, que e' a
+ferramenta nomeada no enunciado. Saida do job "Unidade e API":
+
+    Name                      Stmts   Miss Branch BrPart  Cover   Missing
+    ---------------------------------------------------------------------
+    suporte/__init__.py           0      0      0      0   100%
+    suporte/config.py            12      1      0      0    92%   38
+    suporte/firebase.py          27      0      4      0   100%
+    suporte/http_cliente.py      44     10      6      1    74%   51->50, 70-85
+    suporte/rotas.py             17      0      0      0   100%
+    suporte/validacao.py         22      0      8      0   100%
+    ---------------------------------------------------------------------
+    TOTAL                       122     11     18      1    90%
+    Required test coverage of 70% reached. Total coverage: 90.00%
+
+Cobertura de comandos E DE RAMOS: 90%. O portao do pipeline
+(--cov-fail-under=70) passa.
+
+Observacao importante: neste ambiente o `requests` esta instalado, entao o
+cliente HTTP percorre o ramo `requests` -- o oposto do que acontece na medicao
+local. Os dois ramos do modulo, portanto, foram executados; nenhum chega ao
+professor sem nunca ter rodado.
+
+Execucao: https://github.com/thiagocordeirum/entrega2-vvt-baniwa/actions/runs/48455361843
