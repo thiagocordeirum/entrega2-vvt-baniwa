@@ -23,7 +23,7 @@ Pacote verificado: `index-B3jeKXNN.js`
 
 | Qualidade da própria suíte | — | Entregue |
 |---|---|---|
-| Cobertura dos módulos de suporte | 70% (meta do extra) | **87%** |
+| Cobertura dos módulos de suporte | 70% (meta do enunciado) | **90%** de comandos e de ramos, medido com `coverage.py` no CI |
 | Mutantes mortos | — | **11 de 11 (100%)** |
 
 Nove dos quinze requisitos da Entrega 1 passaram a ter verificação
