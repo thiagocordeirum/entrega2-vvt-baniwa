@@ -110,6 +110,10 @@ comportamento observado, de modo que o relatório de execução mostre o defeito
 
 ## Relatório técnico
 
+> **Há um único relatório neste repositório.** É o PDF abaixo, em `relatorio/`.
+> `RELATORIO_QUALIDADE.md` é outro artefato: o relatório de qualidade do item
+> extra, em Markdown, com as métricas e o relato dos defeitos.
+
 O relatório completo da entrega, em PDF, está em
 **[`relatorio/EntregaUnica_Baniwa_TestesAutomatizados_BajaUEA.pdf`](relatorio/EntregaUnica_Baniwa_TestesAutomatizados_BajaUEA.pdf)**
 (25 páginas): fundamentação, arquitetura da suíte, rastreabilidade, resultados

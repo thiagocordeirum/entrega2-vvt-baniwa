@@ -15,3 +15,6 @@ relatorio/*.lot
 relatorio/*.fls
 relatorio/*.fdb_latexmk
 relatorio/relatorio.pdf
+
+# Enunciado do professor: material de entrada, nao faz parte da entrega
+Entrega Única — Testes Funcionais Automatizados.pdf
