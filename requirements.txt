@@ -1,0 +1,7 @@
+# Suíte de testes funcionais automatizados — Equipe Baniwa
+selenium>=4.20          # testes de interface (UI)
+requests>=2.31          # testes de API
+pytest>=8.0             # executor das duas suítes
+pytest-html>=4.1        # evidência de execução (relatório HTML)
+pytest-cov>=5.0         # extra: cobertura de código
+pytest-mock>=3.14       # extra: mocks/stubs
