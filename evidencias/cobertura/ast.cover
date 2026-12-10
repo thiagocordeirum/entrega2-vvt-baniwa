@@ -38,19 +38,19 @@
            Equivalent to compile(source, filename, mode, PyCF_ONLY_AST).
            Pass type_comments=True to get back type comments where the syntax allows.
            """
-    5:     flags = PyCF_ONLY_AST
-    5:     if type_comments:
+    6:     flags = PyCF_ONLY_AST
+    6:     if type_comments:
 >>>>>>         flags |= PyCF_TYPE_COMMENTS
-    5:     if feature_version is None:
-    5:         feature_version = -1
+    6:     if feature_version is None:
+    6:         feature_version = -1
 >>>>>>     elif isinstance(feature_version, tuple):
 >>>>>>         major, minor = feature_version  # Should be a 2-tuple.
 >>>>>>         if major != 3:
 >>>>>>             raise ValueError(f"Unsupported major version: {major}")
 >>>>>>         feature_version = minor
            # Else it should be an int giving the minor version for 3.x.
-   10:     return compile(source, filename, mode, flags,
-    5:                    _feature_version=feature_version)
+   12:     return compile(source, filename, mode, flags,
+    6:                    _feature_version=feature_version)
        
        
 >>>>>> def literal_eval(node_or_string):
@@ -184,16 +184,16 @@
            Copy source location (`lineno`, `col_offset`, `end_lineno`, and `end_col_offset`
            attributes) from *old_node* to *new_node* if possible, and return *new_node*.
            """
-25945:     for attr in 'lineno', 'col_offset', 'end_lineno', 'end_col_offset':
-20756:         if attr in old_node._attributes and attr in new_node._attributes:
-12264:             value = getattr(old_node, attr, None)
+43325:     for attr in 'lineno', 'col_offset', 'end_lineno', 'end_col_offset':
+34660:         if attr in old_node._attributes and attr in new_node._attributes:
+20480:             value = getattr(old_node, attr, None)
                    # end_lineno and end_col_offset are optional attributes, and they
                    # should be copied whether the value is None or not.
-12264:             if value is not None or (
+20480:             if value is not None or (
 >>>>>>                 hasattr(old_node, attr) and attr.startswith("end_")
                    ):
-12264:                 setattr(new_node, attr, value)
- 5189:     return new_node
+20480:                 setattr(new_node, attr, value)
+ 8665:     return new_node
        
        
 >>>>>> def fix_missing_locations(node):
@@ -259,9 +259,9 @@
            Yield a tuple of ``(fieldname, value)`` for each field in ``node._fields``
            that is present on *node*.
            """
-15766:     for field in node._fields:
- 9598:         try:
- 9598:             yield field, getattr(node, field)
+26074:     for field in node._fields:
+15838:         try:
+15838:             yield field, getattr(node, field)
 >>>>>>         except AttributeError:
 >>>>>>             pass
        
@@ -271,13 +271,13 @@
            Yield all direct child nodes of *node*, that is, all fields that are nodes
            and all items of fields that are lists of nodes.
            """
-14341:     for name, field in iter_fields(node):
- 8564:         if isinstance(field, AST):
- 3719:             yield field
- 4845:         elif isinstance(field, list):
- 3448:             for item in field:
- 1780:                 if isinstance(item, AST):
- 1780:                     yield item
+23937:     for name, field in iter_fields(node):
+14295:         if isinstance(field, AST):
+ 6191:             yield field
+ 8104:         elif isinstance(field, list):
+ 5769:             for item in field:
+ 2977:                 if isinstance(item, AST):
+ 2977:                     yield item
        
        
 >>>>>> def get_docstring(node, clean=True):
@@ -372,12 +372,12 @@
            (including *node* itself), in no specified order.  This is useful if you
            only want to modify nodes in place and don't care about the context.
            """
-   79:     from collections import deque
-   79:     todo = deque([node])
-  224:     while todo:
-  145:         node = todo.popleft()
-  145:         todo.extend(iter_child_nodes(node))
-  145:         yield node
+  133:     from collections import deque
+  133:     todo = deque([node])
+  371:     while todo:
+  238:         node = todo.popleft()
+  238:         todo.extend(iter_child_nodes(node))
+  238:         yield node
        
        
 >>>>>> class NodeVisitor(object):
@@ -402,9 +402,9 @@
        
 >>>>>>     def visit(self, node):
                """Visit a node."""
-  229:         method = 'visit_' + node.__class__.__name__
-  229:         visitor = getattr(self, method, self.generic_visit)
-  229:         return visitor(node)
+  384:         method = 'visit_' + node.__class__.__name__
+  384:         visitor = getattr(self, method, self.generic_visit)
+  384:         return visitor(node)
        
 >>>>>>     def generic_visit(self, node):
                """Called if no explicit visitor function exists for a node."""
@@ -417,25 +417,25 @@
 >>>>>>                 self.visit(value)
        
 >>>>>>     def visit_Constant(self, node):
-   32:         value = node.value
-   32:         type_name = _const_node_type_names.get(type(value))
-   32:         if type_name is None:
+   58:         value = node.value
+   58:         type_name = _const_node_type_names.get(type(value))
+   58:         if type_name is None:
 >>>>>>             for cls, name in _const_node_type_names.items():
 >>>>>>                 if isinstance(value, cls):
 >>>>>>                     type_name = name
 >>>>>>                     break
-   32:         if type_name is not None:
-   32:             method = 'visit_' + type_name
-   32:             try:
-   32:                 visitor = getattr(self, method)
-   32:             except AttributeError:
-   32:                 pass
+   58:         if type_name is not None:
+   58:             method = 'visit_' + type_name
+   58:             try:
+   58:                 visitor = getattr(self, method)
+   58:             except AttributeError:
+   58:                 pass
                    else:
 >>>>>>                 import warnings
 >>>>>>                 warnings.warn(f"{method} is deprecated; add visit_Constant",
 >>>>>>                               DeprecationWarning, 2)
 >>>>>>                 return visitor(node)
-   32:         return self.generic_visit(node)
+   58:         return self.generic_visit(node)
        
        
 >>>>>> class NodeTransformer(NodeVisitor):

@@ -164,11 +164,11 @@
 \begin{resumo}
   Este trabalho apresenta a construção de uma suíte de testes funcionais
   automatizados sobre o portal da Equipe Baja UEA, o mesmo sistema analisado
-  manualmente na Entrega 1. A suíte reúne 111 testes em três níveis: trinta de
+  manualmente na Entrega 1. A suíte reúne 131 testes em três níveis: trinta de
   interface, conduzidos pelo Selenium sobre três fluxos críticos --- autenticação,
   controle de acesso à área restrita e captação de patrocínio ---; dezoito de
   API, cobrindo sete operações da origem HTTP, do serviço de autenticação e do
-  banco de dados, com cenário de erro em seis delas; e sessenta e três de
+  banco de dados, com cenário de erro em seis delas; e oitenta e três de
   unidade sobre os módulos de apoio, com a dependência de rede isolada por
   dublês. Cada teste automatizado foi rastreado ao caso manual que implementa.
   A execução completa levou dois minutos e trinta e sete segundos, sem falhas
@@ -179,9 +179,11 @@
   nascimento dos trinta e seis membros da equipe. O defeito, registrado como
   DEF-009, contradiz a conclusão da Entrega 1 de que a camada de dados estava
   protegida --- conclusão que se apoiava em observação feita através do
-  navegador, incapaz de alcançar coleções que a interface não consulta.
+  navegador, incapaz de alcançar coleções que a interface não consulta. A
+  qualidade da própria suíte foi aferida por teste de mutação, que após duas
+  iterações elimina a totalidade dos mutantes gerados.
   \palavraschave{teste funcional; automação de testes; Selenium; teste de API;
-  rastreabilidade; exposição de dados; integração contínua}
+  rastreabilidade; exposição de dados; teste de mutação; integração contínua}
 \end{resumo}
 
 \sumario
@@ -238,7 +240,7 @@ unidade roda em milissegundos, não depende de rede e falha apontando uma
 função; um teste de interface precisa subir um navegador, esperar a página
 montar e, quando falha, não diz em qual camada está o defeito.
 
-Esta suíte reproduz a proporção: sessenta e três testes de unidade executam em
+Esta suíte reproduz a proporção: oitenta e três testes de unidade executam em
 dois décimos de segundo, dezoito testes de API em nove segundos e trinta testes
 de interface em dois minutos e meio. A relação de custo entre o topo e a base é
 de aproximadamente oitocentas vezes por teste.
@@ -550,8 +552,8 @@ conhecidos, o que preserva o poder de detecção sem a fragilidade.
 \section{Suíte de Unidade, Dublês e Desenvolvimento Guiado por Testes}
 \label{sec:unidade}
 
-Sessenta e três testes sobre três módulos de apoio, executando em dois décimos
-de segundo e sem rede.
+Oitenta e três testes sobre quatro módulos de apoio, executando em dois décimos de
+segundo e sem rede.
 
 \begin{table}[H]
   \centering
@@ -563,7 +565,8 @@ de segundo e sem rede.
     \midrule
     \texttt{suporte/rotas.py}     & mapa de rotas e a regra do RF-09 & 27 & 100\,\% \\
     \texttt{suporte/validacao.py} & oráculo executável do RF-07 & 25 & 100\,\% \\
-    \texttt{suporte/firebase.py}  & contrato do back-end & 11 & 100\,\% \\
+    \texttt{suporte/firebase.py}  & contrato do back-end & 14 & 100\,\% \\
+    \texttt{suporte/http\_cliente.py} & cliente HTTP da suíte de API & 17 & ver Subseção~\ref{sec:resultados-cobertura} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -659,9 +662,9 @@ sobre Linux, contra o ambiente de produção.
     \midrule
     Interface (Selenium) & 30  & 25  & 5 & 0 & 2 min 37 s \\
     API (pytest)         & 18  & 17  & 1 & 0 & 9 s \\
-    Unidade (sem rede)   & 63  & 63  & 0 & 0 & 0,2 s \\
+    Unidade (sem rede)   & 83  & 83  & 0 & 0 & 0,2 s \\
     \midrule
-    \textbf{Total}       & \textbf{111} & \textbf{105} & \textbf{6} & \textbf{0} & \textbf{2 min 37 s} \\
+    \textbf{Total}       & \textbf{131} & \textbf{125} & \textbf{6} & \textbf{0} & \textbf{2 min 36 s} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -672,7 +675,7 @@ sobre Linux, contra o ambiente de produção.
     \begin{axis}[
       xbar stacked, bar width=7mm,
       width=0.82\textwidth, height=4.6cm,
-      xmin=0, xmax=120,
+      xmin=0, xmax=140,
       xlabel={Testes},
       symbolic y coords={Unidade, API, Interface},
       ytick=data,
@@ -682,12 +685,12 @@ sobre Linux, contra o ambiente de produção.
       legend style={at={(0.5,-0.42)}, anchor=north, legend columns=2, draw=none},
       every axis plot/.append style={draw=none},
     ]
-      \addplot[fill=stpass] coordinates {(63,Unidade) (17,API) (25,Interface)};
+      \addplot[fill=stpass] coordinates {(83,Unidade) (17,API) (25,Interface)};
       \addplot[fill=stfail] coordinates {(0,Unidade) (1,API) (5,Interface)};
       \legend{Passou, Falha esperada (defeito aberto)}
     \end{axis}
   \end{tikzpicture}
-  \caption[Resultados por suíte]{Distribuição dos 111 testes. Nenhuma falha
+  \caption[Resultados por suíte]{Distribuição dos 131 testes. Nenhuma falha
   inesperada e nenhum erro; as seis falhas esperadas documentam defeitos
   abertos do sistema.}
   \label{fig:resultados}
@@ -715,6 +718,7 @@ sobre Linux, contra o ambiente de produção.
 \end{table}
 
 \subsection{Cobertura de código}
+\label{sec:resultados-cobertura}
 
 \begin{table}[H]
   \centering
@@ -728,21 +732,79 @@ sobre Linux, contra o ambiente de produção.
     \texttt{validacao.py}    & 24 & 100\,\% & alvo da suíte de unidade \\
     \texttt{firebase.py}     & 27 & 100\,\% & alvo da suíte de unidade \\
     \texttt{config.py}       & 14 & 92\,\%  & ramo usado só pela suíte de API \\
-    \texttt{http\_cliente.py}& 68 & 45\,\%  & exercitado pela suíte de API, não pela de unidade \\
+    \texttt{http\_cliente.py}& 68 & 72\,\%  & dois ramos exclusivos; ver texto \\
     \midrule
-    \textbf{Total}           & \textbf{154} & \textbf{75\,\%} & meta do enunciado: 70\,\% \\
+    \textbf{Total}           & \textbf{154} & \textbf{87\,\%} & meta do enunciado: 70\,\% \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Os três módulos que a suíte de unidade tem por alvo estão em cobertura total. O
-cliente HTTP fica em 45\,\% porque não é alvo dela: quem o exercita é a suíte de
-API, com rede de verdade. As linhas descobertas correspondem ao ramo da
-biblioteca \texttt{requests}, que neste ambiente não está instalada --- o
-cliente usa o ramo alternativo descrito na Subseção~\ref{sec:metodologia-http}.
-A rigor, portanto, a cobertura real do módulo é maior do que a tabela sugere, e
-o número isolado ilustra bem a limitação discutida na
-Subseção~\ref{sec:teoria-cobertura}.
+Três módulos estão em cobertura total. O cliente HTTP fica em 72\,\% por um
+motivo estrutural: ele tem dois ramos mutuamente exclusivos --- um pela
+biblioteca \texttt{requests}, outro pela \texttt{urllib} --- e cada execução
+percorre apenas um deles. Os testes de unidade cobrem o ramo \texttt{requests},
+substituindo a biblioteca por um dublê; o ramo \texttt{urllib} é percorrido pela
+suíte de API, que usa rede de verdade. Somados os dois cenários, nenhuma linha do
+módulo deixa de executar --- o número isolado ilustra bem a limitação discutida
+na Subseção~\ref{sec:teoria-cobertura}.
+
+Vale registrar que o ramo \texttt{requests} só ganhou testes depois de uma
+revisão de risco: ele seria entregue sem nunca ter executado, e quebraria
+exatamente na máquina de quem instalasse as dependências declaradas. É um ponto
+cego típico de código com caminhos alternativos, que a cobertura medida num
+único ambiente não denuncia.
+
+\subsection{Uma fragilidade encontrada na própria suíte}
+\label{sec:resultados-fragilidade}
+
+Em uma das execuções finais, dois testes de autenticação falharam com o código
+\texttt{TOO\_MANY\_ATTEMPTS\_TRY\_LATER}: o provedor havia passado a limitar a
+taxa de tentativas, por conta das várias execuções da suíte ao longo do dia. A
+falha não indicava defeito no sistema sob teste --- indicava uma condição do
+ambiente.
+
+Deixar o teste falhar nesse caso produziria falso negativo e tornaria o
+resultado dependente de quantas vezes a suíte tivesse rodado antes. A correção
+foi reconhecer a condição e \textbf{pular} o teste com mensagem explícita,
+preservando o sinal sem fabricar um verde. O episódio ilustra uma distinção que
+costuma passar despercebida: nem toda falha de teste é defeito do produto, e
+tratar as duas situações do mesmo jeito degrada a confiança na suíte.
+
+\subsection{Teste de mutação}
+\label{sec:resultados-mutacao}
+
+Cobertura informa quais linhas executaram; não informa se a suíte percebe
+quando elas mudam de comportamento. A segunda régua é o teste de mutação:
+aplicam-se alterações pequenas e plausíveis ao código --- um operador trocado,
+uma condição afrouxada, uma chamada removida --- uma de cada vez, e verifica-se
+se a suíte falha. Mutante \textbf{morto} é alteração detectada; mutante
+\textbf{vivo} é lacuna (DeMILLO; LIPTON; SAYWARD, 1978).
+
+Foram gerados onze mutantes sobre os módulos construídos por TDD. A primeira
+execução matou oito. Os três sobreviventes correspondiam a lacunas reais, e não
+a mutantes equivalentes:
+
+\begin{table}[H]
+  \centering
+  \caption[Mutantes sobreviventes e lacunas correspondentes]{Os três mutantes
+  que sobreviveram à primeira execução e o teste que cada um motivou.}
+  \label{tab:mutantes}
+  \small
+  \begin{tabularx}{\textwidth}{YY}
+    \toprule
+    \textbf{Mutante sobrevivente} & \textbf{Lacuna exposta} \\
+    \midrule
+    Prefixo do painel perde a barra final & Nenhum teste usava rota como \texttt{/administrativo}, que começa com \texttt{/admin} sem pertencer ao painel \\
+    Endereço deixa de ser aparado antes da validação & Nenhum teste usava endereço válido com espaço nas bordas \\
+    Domínio de topo passa a aceitar uma única letra & Nenhum teste usava \texttt{a@b.c} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Acrescentados os testes correspondentes, a segunda execução matou os onze
+mutantes. A suíte de unidade passou de sessenta e três para oitenta e três testes. O
+ganho não está no número: está em ter descoberto que três comportamentos
+supostamente verificados não estavam.
 
 % =============================================================================
 \section{DEF-009 --- Defeito Descoberto pela Automação}
@@ -931,6 +993,9 @@ hoje a maior área sem verificação do sistema.
         Software Engineering}, v.~41, n.~5, p.~507--525, 2015.
   \item COHN, M. \textit{Succeeding with Agile: Software Development Using
         Scrum}. Boston: Addison-Wesley, 2009.
+  \item DeMILLO, R. A.; LIPTON, R. J.; SAYWARD, F. G. Hints on test data
+        selection: help for the practicing programmer. \textit{Computer},
+        v.~11, n.~4, p.~34--41, 1978.
   \item FOWLER, M. \textit{PageObject}. 2013. Disponível em:
         \url{https://martinfowler.com/bliki/PageObject.html}.
   \item ISTQB. \textit{Certified Tester Foundation Level Syllabus}, v4.0. 2023.

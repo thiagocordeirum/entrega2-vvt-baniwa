@@ -29,15 +29,15 @@
            """
            # Note that this exception is used from _json
 >>>>>>     def __init__(self, msg, doc, pos):
-    1:         lineno = doc.count('\n', 0, pos) + 1
-    1:         colno = pos - doc.rfind('\n', 0, pos)
-    1:         errmsg = '%s: line %d column %d (char %d)' % (msg, lineno, colno, pos)
-    1:         ValueError.__init__(self, errmsg)
-    1:         self.msg = msg
-    1:         self.doc = doc
-    1:         self.pos = pos
-    1:         self.lineno = lineno
-    1:         self.colno = colno
+    3:         lineno = doc.count('\n', 0, pos) + 1
+    3:         colno = pos - doc.rfind('\n', 0, pos)
+    3:         errmsg = '%s: line %d column %d (char %d)' % (msg, lineno, colno, pos)
+    3:         ValueError.__init__(self, errmsg)
+    3:         self.msg = msg
+    3:         self.doc = doc
+    3:         self.pos = pos
+    3:         self.lineno = lineno
+    3:         self.colno = colno
        
 >>>>>>     def __reduce__(self):
 >>>>>>         return self.__class__, (self.msg, self.doc, self.pos)
@@ -334,11 +334,11 @@
                containing a JSON document).
        
                """
-   10:         obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-    9:         end = _w(s, end).end()
-    9:         if end != len(s):
+   15:         obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+   12:         end = _w(s, end).end()
+   12:         if end != len(s):
 >>>>>>             raise JSONDecodeError("Extra data", s, end)
-    9:         return obj
+   12:         return obj
        
 >>>>>>     def raw_decode(self, s, idx=0):
                """Decode a JSON document from ``s`` (a ``str`` beginning with
@@ -349,8 +349,8 @@
                have extraneous data at the end.
        
                """
-   10:         try:
-   10:             obj, end = self.scan_once(s, idx)
-    1:         except StopIteration as err:
-    1:             raise JSONDecodeError("Expecting value", s, err.value) from None
-    9:         return obj, end
+   15:         try:
+   15:             obj, end = self.scan_once(s, idx)
+    3:         except StopIteration as err:
+    3:             raise JSONDecodeError("Expecting value", s, err.value) from None
+   12:         return obj, end

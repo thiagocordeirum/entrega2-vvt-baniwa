@@ -75,14 +75,14 @@
 >>>>>> class State:
            # keeps track of state for parsing
 >>>>>>     def __init__(self):
-   38:         self.flags = 0
-   38:         self.groupdict = {}
-   38:         self.groupwidths = [None]  # group 0
-   38:         self.lookbehindgroups = None
-   38:         self.grouprefpos = {}
+   39:         self.flags = 0
+   39:         self.groupdict = {}
+   39:         self.groupwidths = [None]  # group 0
+   39:         self.lookbehindgroups = None
+   39:         self.grouprefpos = {}
 >>>>>>     @property
 >>>>>>     def groups(self):
-  118:         return len(self.groupwidths)
+  120:         return len(self.groupwidths)
 >>>>>>     def opengroup(self, name=None):
    20:         gid = self.groups
    20:         self.groupwidths.append(None)
@@ -111,11 +111,11 @@
 >>>>>> class SubPattern:
            # a subpattern, in intermediate form
 >>>>>>     def __init__(self, state, data=None):
-  164:         self.state = state
-  164:         if data is None:
-  107:             data = []
-  164:         self.data = data
-  164:         self.width = None
+  165:         self.state = state
+  165:         if data is None:
+  108:             data = []
+  165:         self.data = data
+  165:         self.width = None
        
 >>>>>>     def dump(self, level=0):
 >>>>>>         seqtypes = (tuple, list)
@@ -162,26 +162,26 @@
 >>>>>>     def __repr__(self):
 >>>>>>         return repr(self.data)
 >>>>>>     def __len__(self):
-  317:         return len(self.data)
+  318:         return len(self.data)
 >>>>>>     def __delitem__(self, index):
     4:         del self.data[index]
 >>>>>>     def __getitem__(self, index):
-  957:         if isinstance(index, slice):
+  967:         if isinstance(index, slice):
    57:             return SubPattern(self.state, self.data[index])
-  900:         return self.data[index]
+  910:         return self.data[index]
 >>>>>>     def __setitem__(self, index, code):
    58:         self.data[index] = code
 >>>>>>     def insert(self, index, code):
 >>>>>>         self.data.insert(index, code)
 >>>>>>     def append(self, code):
-  293:         self.data.append(code)
+  303:         self.data.append(code)
 >>>>>>     def getwidth(self):
                # determine the width (min, max) for this subpattern
-  177:         if self.width is not None:
+  178:         if self.width is not None:
    20:             return self.width
-  157:         lo = hi = 0
-  496:         for op, av in self.data:
-  339:             if op is BRANCH:
+  158:         lo = hi = 0
+  507:         for op, av in self.data:
+  349:             if op is BRANCH:
     9:                 i = MAXWIDTH
     9:                 j = 0
    38:                 for av in av[1]:
@@ -190,24 +190,24 @@
    29:                     j = max(j, h)
     9:                 lo = lo + i
     9:                 hi = hi + j
-  330:             elif op is ATOMIC_GROUP:
+  340:             elif op is ATOMIC_GROUP:
 >>>>>>                 i, j = av.getwidth()
 >>>>>>                 lo = lo + i
 >>>>>>                 hi = hi + j
-  330:             elif op is SUBPATTERN:
+  340:             elif op is SUBPATTERN:
    33:                 i, j = av[-1].getwidth()
    33:                 lo = lo + i
    33:                 hi = hi + j
-  297:             elif op in _REPEATCODES:
+  307:             elif op in _REPEATCODES:
    57:                 i, j = av[2].getwidth()
    57:                 lo = lo + i * av[0]
    57:                 if av[1] == MAXREPEAT and j:
    47:                     hi = MAXWIDTH
                        else:
    10:                     hi = hi + j * av[1]
-  240:             elif op in _UNITCODES:
-  211:                 lo = lo + 1
-  211:                 hi = hi + 1
+  250:             elif op in _UNITCODES:
+  221:                 lo = lo + 1
+  221:                 hi = hi + 1
    29:             elif op is GROUPREF:
     1:                 i, j = self.state.groupwidths[av]
     1:                 lo = lo + i
@@ -224,44 +224,44 @@
 >>>>>>                 hi = hi + j
    28:             elif op is SUCCESS:
 >>>>>>                 break
-  157:         self.width = min(lo, MAXWIDTH), min(hi, MAXWIDTH)
-  157:         return self.width
+  158:         self.width = min(lo, MAXWIDTH), min(hi, MAXWIDTH)
+  158:         return self.width
        
 >>>>>> class Tokenizer:
 >>>>>>     def __init__(self, string):
-   38:         self.istext = isinstance(string, str)
-   38:         self.string = string
-   38:         if not self.istext:
+   39:         self.istext = isinstance(string, str)
+   39:         self.string = string
+   39:         if not self.istext:
     2:             string = str(string, 'latin1')
-   38:         self.decoded_string = string
-   38:         self.index = 0
-   38:         self.next = None
-   38:         self.__next()
+   39:         self.decoded_string = string
+   39:         self.index = 0
+   39:         self.next = None
+   39:         self.__next()
 >>>>>>     def __next(self):
-  713:         index = self.index
-  713:         try:
-  713:             char = self.decoded_string[index]
-   38:         except IndexError:
-   38:             self.next = None
-   38:             return
-  675:         if char == "\\":
+  724:         index = self.index
+  724:         try:
+  724:             char = self.decoded_string[index]
+   39:         except IndexError:
+   39:             self.next = None
+   39:             return
+  685:         if char == "\\":
    95:             index += 1
    95:             try:
    95:                 char += self.decoded_string[index]
 >>>>>>             except IndexError:
 >>>>>>                 raise error("bad escape (end of pattern)",
 >>>>>>                             self.string, len(self.string) - 1) from None
-  675:         self.index = index + 1
-  675:         self.next = char
+  685:         self.index = index + 1
+  685:         self.next = char
 >>>>>>     def match(self, char):
-  438:         if char == self.next:
+  439:         if char == self.next:
   122:             self.__next()
   122:             return True
-  316:         return False
+  317:         return False
 >>>>>>     def get(self):
-  545:         this = self.next
-  545:         self.__next()
-  545:         return this
+  555:         this = self.next
+  555:         self.__next()
+  555:         return this
 >>>>>>     def getwhile(self, n, charset):
     4:         result = ''
    12:         for _ in range(n):
@@ -291,7 +291,7 @@
 >>>>>>     def pos(self):
 >>>>>>         return self.index - len(self.next or '')
 >>>>>>     def tell(self):
-  209:         return self.index - len(self.next or '')
+  210:         return self.index - len(self.next or '')
 >>>>>>     def seek(self, index):
 >>>>>>         self.index = index
 >>>>>>         self.__next()
@@ -452,20 +452,20 @@
 >>>>>> def _parse_sub(source, state, verbose, nested):
            # parse an alternation: a|b|c
        
-   78:     items = []
-   78:     itemsappend = items.append
-   78:     sourcematch = source.match
-   78:     start = source.tell()
-   98:     while True:
-  196:         itemsappend(_parse(source, state, verbose, nested + 1,
-   98:                            not nested and not items))
-   98:         if not sourcematch("|"):
-   78:             break
+   79:     items = []
+   79:     itemsappend = items.append
+   79:     sourcematch = source.match
+   79:     start = source.tell()
+   99:     while True:
+  198:         itemsappend(_parse(source, state, verbose, nested + 1,
+   99:                            not nested and not items))
+   99:         if not sourcematch("|"):
+   79:             break
    20:         if not nested:
     6:             verbose = state.flags & SRE_FLAG_VERBOSE
        
-   78:     if len(items) == 1:
-   69:         return items[0]
+   79:     if len(items) == 1:
+   70:         return items[0]
        
     9:     subpattern = SubPattern(state)
        
@@ -511,25 +511,25 @@
        
 >>>>>> def _parse(source, state, verbose, nested, first=False):
            # parse a simple pattern
-   98:     subpattern = SubPattern(state)
+   99:     subpattern = SubPattern(state)
        
            # precompute constants into local variables
-   98:     subpatternappend = subpattern.append
-   98:     sourceget = source.get
-   98:     sourcematch = source.match
-   98:     _len = len
-   98:     _ord = ord
+   99:     subpatternappend = subpattern.append
+   99:     sourceget = source.get
+   99:     sourcematch = source.match
+   99:     _len = len
+   99:     _ord = ord
        
-  437:     while True:
+  448:     while True:
        
-  437:         this = source.next
-  437:         if this is None:
-   38:             break # end of pattern
-  399:         if this in "|)":
+  448:         this = source.next
+  448:         if this is None:
+   39:             break # end of pattern
+  409:         if this in "|)":
    60:             break # end of subpattern
-  339:         sourceget()
+  349:         sourceget()
        
-  339:         if verbose:
+  349:         if verbose:
                    # skip whitespace and comments
 >>>>>>             if this in WHITESPACE:
 >>>>>>                 continue
@@ -540,12 +540,12 @@
 >>>>>>                         break
 >>>>>>                 continue
        
-  339:         if this[0] == "\\":
+  349:         if this[0] == "\\":
    70:             code = _escape(source, this, state)
    70:             subpatternappend(code)
        
-  269:         elif this not in SPECIAL_CHARS:
-  119:             subpatternappend((LITERAL, _ord(this)))
+  279:         elif this not in SPECIAL_CHARS:
+  129:             subpatternappend((LITERAL, _ord(this)))
        
   150:         elif this == "[":
    34:             here = source.tell() - 1
@@ -881,14 +881,14 @@
 >>>>>>             raise AssertionError("unsupported special character %r" % (char,))
        
            # unpack non-capturing groups
-  380:     for i in range(len(subpattern))[::-1]:
-  282:         op, av = subpattern[i]
-  282:         if op is SUBPATTERN:
+  391:     for i in range(len(subpattern))[::-1]:
+  292:         op, av = subpattern[i]
+  292:         if op is SUBPATTERN:
    31:             group, add_flags, del_flags, p = av
    31:             if group is None and not add_flags and not del_flags:
     1:                 subpattern[i: i+1] = p
        
-   98:     return subpattern
+   99:     return subpattern
        
 >>>>>> def _parse_flags(source, state, char):
    13:     sourceget = source.get
@@ -952,11 +952,11 @@
        
 >>>>>> def fix_flags(src, flags):
            # Check and fix flags according to the type of pattern (str or bytes)
-   38:     if isinstance(src, str):
-   36:         if flags & SRE_FLAG_LOCALE:
+   39:     if isinstance(src, str):
+   37:         if flags & SRE_FLAG_LOCALE:
 >>>>>>             raise ValueError("cannot use LOCALE flag with a str pattern")
-   36:         if not flags & SRE_FLAG_ASCII:
-   33:             flags |= SRE_FLAG_UNICODE
+   37:         if not flags & SRE_FLAG_ASCII:
+   34:             flags |= SRE_FLAG_UNICODE
     3:         elif flags & SRE_FLAG_UNICODE:
 >>>>>>             raise ValueError("ASCII and UNICODE flags are incompatible")
            else:
@@ -964,34 +964,34 @@
 >>>>>>             raise ValueError("cannot use UNICODE flag with a bytes pattern")
     2:         if flags & SRE_FLAG_LOCALE and flags & SRE_FLAG_ASCII:
 >>>>>>             raise ValueError("ASCII and LOCALE flags are incompatible")
-   38:     return flags
+   39:     return flags
        
 >>>>>> def parse(str, flags=0, state=None):
            # parse 're' pattern into list of (opcode, argument) tuples
        
-   38:     source = Tokenizer(str)
+   39:     source = Tokenizer(str)
        
-   38:     if state is None:
-   38:         state = State()
-   38:     state.flags = flags
-   38:     state.str = str
+   39:     if state is None:
+   39:         state = State()
+   39:     state.flags = flags
+   39:     state.str = str
        
-   38:     p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
-   38:     p.state.flags = fix_flags(str, p.state.flags)
+   39:     p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+   39:     p.state.flags = fix_flags(str, p.state.flags)
        
-   38:     if source.next is not None:
+   39:     if source.next is not None:
 >>>>>>         assert source.next == ")"
 >>>>>>         raise source.error("unbalanced parenthesis")
        
-   38:     for g in p.state.grouprefpos:
+   39:     for g in p.state.grouprefpos:
 >>>>>>         if g >= p.state.groups:
 >>>>>>             msg = "invalid group reference %d" % g
 >>>>>>             raise error(msg, str, p.state.grouprefpos[g])
        
-   38:     if flags & SRE_FLAG_DEBUG:
+   39:     if flags & SRE_FLAG_DEBUG:
 >>>>>>         p.dump()
        
-   38:     return p
+   39:     return p
        
 >>>>>> def parse_template(source, pattern):
            # parse 're' replacement string into list of literals and

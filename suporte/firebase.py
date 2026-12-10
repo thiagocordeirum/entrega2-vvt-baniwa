@@ -9,6 +9,11 @@ no item extra "Mocks ou stubs".
 
 from suporte import config, http_cliente
 
+#: Resposta do provedor quando ele limita a taxa de tentativas. Não é defeito
+#: do sistema sob teste: é condição do ambiente, e os testes de autenticação a
+#: tratam pulando em vez de falhar (ver tests_api/test_auth_firebase.py).
+LIMITE_DE_TAXA = "TOO_MANY_ATTEMPTS_TRY_LATER"
+
 #: Códigos que o Identity Toolkit devolve para credencial que não confere.
 #: São testados como conjunto, e não um a um, porque o Google já trocou
 #: EMAIL_NOT_FOUND/INVALID_PASSWORD por INVALID_LOGIN_CREDENTIALS uma vez;
@@ -42,6 +47,11 @@ def autenticar(email, senha):
 def ler_colecao(colecao):
     """Lê uma coleção do Firestore sem token. Devolve a `Resposta` crua."""
     return http_cliente.get(url_colecao(colecao))
+
+
+def limitado_por_taxa(resposta):
+    """True se o provedor recusou por excesso de tentativas, não por credencial."""
+    return LIMITE_DE_TAXA in resposta.corpo
 
 
 def codigo_de_erro(resposta):

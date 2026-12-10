@@ -10,16 +10,21 @@ Pacote verificado: `index-B3jeKXNN.js`
 
 | Suíte | Testes | Passou | `xfail` (defeito aberto) | Tempo |
 |---|---|---|---|---|
-| Interface (Selenium) | 30 | 25 | 5 | ~2 min 40 s |
-| API (pytest) | 18 | 17 | 1 | ~9 s |
-| Unidade (pytest, sem rede) | 63 | 63 | 0 | ~0,2 s |
-| **Total** | **111** | **105** | **6** | **~2 min 50 s** |
+| Interface (Selenium) | 30 | 25 | 5 | ~2 min 36 s |
+| API (pytest) | 18 | 17 | 1 | ~10 s |
+| Unidade (pytest, sem rede) | 83 | 83 | 0 | ~0,2 s |
+| **Total** | **131** | **125** | **6** | **~2 min 36 s** |
 
 | Cobertura exigida pelo enunciado | Exigido | Entregue |
 |---|---|---|
 | Fluxos críticos de UI | 3 | 3 |
 | Endpoints / operações de API | 5 | 7 |
 | Cenários de erro na API | 1 | 6 das 7 operações |
+
+| Qualidade da própria suíte | — | Entregue |
+|---|---|---|
+| Cobertura dos módulos de suporte | 70% (meta do extra) | **87%** |
+| Mutantes mortos | — | **11 de 11 (100%)** |
 
 Nove dos quinze requisitos da Entrega 1 passaram a ter verificação
 automatizada (detalhe em `RASTREABILIDADE.md`).

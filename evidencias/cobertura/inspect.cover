@@ -217,7 +217,7 @@
                although if obj is a wrapped function (using
                functools.update_wrapper()) it is first unwrapped.
            """
-  205:     if isinstance(obj, type):
+  243:     if isinstance(obj, type):
                # class
     3:         obj_dict = getattr(obj, '__dict__', None)
     3:         if obj_dict and hasattr(obj_dict, 'get'):
@@ -235,34 +235,34 @@
     3:                 obj_globals = getattr(module, '__dict__', None)
     3:         obj_locals = dict(vars(obj))
     3:         unwrap = obj
-  202:     elif isinstance(obj, types.ModuleType):
+  240:     elif isinstance(obj, types.ModuleType):
                # module
 >>>>>>         ann = getattr(obj, '__annotations__', None)
 >>>>>>         obj_globals = getattr(obj, '__dict__')
 >>>>>>         obj_locals = None
 >>>>>>         unwrap = None
-  202:     elif callable(obj):
+  240:     elif callable(obj):
                # this includes types.Function, types.BuiltinFunctionType,
                # types.BuiltinMethodType, functools.partial, functools.singledispatch,
                # "class funclike" from Lib/test/test_inspect... on and on it goes.
-  202:         ann = getattr(obj, '__annotations__', None)
-  202:         obj_globals = getattr(obj, '__globals__', None)
-  202:         obj_locals = None
-  202:         unwrap = obj
+  240:         ann = getattr(obj, '__annotations__', None)
+  240:         obj_globals = getattr(obj, '__globals__', None)
+  240:         obj_locals = None
+  240:         unwrap = obj
            else:
 >>>>>>         raise TypeError(f"{obj!r} is not a module, class, or callable.")
        
-  205:     if ann is None:
+  243:     if ann is None:
 >>>>>>         return {}
        
-  205:     if not isinstance(ann, dict):
+  243:     if not isinstance(ann, dict):
 >>>>>>         raise ValueError(f"{obj!r}.__annotations__ is neither a dict nor None")
        
-  205:     if not ann:
-  169:         return {}
+  243:     if not ann:
+  205:         return {}
        
-   36:     if not eval_str:
-   36:         return dict(ann)
+   38:     if not eval_str:
+   38:         return dict(ann)
        
 >>>>>>     if unwrap is not None:
 >>>>>>         while True:
@@ -290,15 +290,15 @@
        # ----------------------------------------------------------- type-checking
 >>>>>> def ismodule(object):
            """Return true if the object is a module."""
-  832:     return isinstance(object, types.ModuleType)
+  852:     return isinstance(object, types.ModuleType)
        
 >>>>>> def isclass(object):
            """Return true if the object is a class."""
- 1229:     return isinstance(object, type)
+ 1277:     return isinstance(object, type)
        
 >>>>>> def ismethod(object):
            """Return true if the object is an instance method."""
- 1084:     return isinstance(object, types.MethodType)
+ 1218:     return isinstance(object, types.MethodType)
        
 >>>>>> def ismethoddescriptor(object):
            """Return true if the object is a method descriptor.
@@ -379,34 +379,34 @@
                __globals__     global namespace in which this function was defined
                __annotations__ dict of parameter annotations
                __kwdefaults__  dict of keyword only parameters with defaults"""
- 1584:     return isinstance(object, types.FunctionType)
+ 1778:     return isinstance(object, types.FunctionType)
        
 >>>>>> def _has_code_flag(f, flag):
            """Return true if ``f`` is a function (or a method or functools.partial
            wrapper wrapping a function) whose code object has the given ``flag``
            set in its flags."""
-  396:     while ismethod(f):
+  480:     while ismethod(f):
    16:         f = f.__func__
-  380:     f = functools._unwrap_partial(f)
-  380:     if not (isfunction(f) or _signature_is_functionlike(f)):
+  464:     f = functools._unwrap_partial(f)
+  464:     if not (isfunction(f) or _signature_is_functionlike(f)):
     4:         return False
-  376:     return bool(f.__code__.co_flags & flag)
+  460:     return bool(f.__code__.co_flags & flag)
        
 >>>>>> def isgeneratorfunction(obj):
            """Return true if the object is a user-defined generator function.
        
            Generator function objects provide the same attributes as functions.
            See help(isfunction) for a list of attributes."""
-  122:     return _has_code_flag(obj, CO_GENERATOR)
+  146:     return _has_code_flag(obj, CO_GENERATOR)
        
        # A marker for markcoroutinefunction and iscoroutinefunction.
 >>>>>> _is_coroutine_marker = object()
        
 >>>>>> def _has_coroutine_mark(f):
-  131:     while ismethod(f):
+  161:     while ismethod(f):
 >>>>>>         f = f.__func__
-  131:     f = functools._unwrap_partial(f)
-  131:     return getattr(f, "_is_coroutine_marker", None) is _is_coroutine_marker
+  161:     f = functools._unwrap_partial(f)
+  161:     return getattr(f, "_is_coroutine_marker", None) is _is_coroutine_marker
        
 >>>>>> def markcoroutinefunction(func):
            """
@@ -423,7 +423,7 @@
            Coroutine functions are normally defined with "async def" syntax, but may
            be marked via markcoroutinefunction.
            """
-  262:     return _has_code_flag(obj, CO_COROUTINE) or _has_coroutine_mark(obj)
+  322:     return _has_code_flag(obj, CO_COROUTINE) or _has_coroutine_mark(obj)
        
 >>>>>> def isasyncgenfunction(obj):
            """Return true if the object is an asynchronous generator function.
@@ -431,7 +431,7 @@
            Asynchronous generator functions are defined with "async def"
            syntax and have "yield" expressions in their body.
            """
-  127:     return _has_code_flag(obj, CO_ASYNC_GENERATOR)
+  157:     return _has_code_flag(obj, CO_ASYNC_GENERATOR)
        
 >>>>>> def isasyncgen(object):
            """Return true if the object is an asynchronous generator."""
@@ -473,7 +473,7 @@
                tb_lasti        index of last attempted instruction in bytecode
                tb_lineno       current line number in Python source code
                tb_next         next inner traceback object (called by this level)"""
-   63:     return isinstance(object, types.TracebackType)
+   83:     return isinstance(object, types.TracebackType)
        
 >>>>>> def isframe(object):
            """Return true if the object is a frame object.
@@ -487,7 +487,7 @@
                f_lineno        current line number in Python source code
                f_locals        local namespace seen by this frame
                f_trace         tracing function for this frame, or None"""
-   63:     return isinstance(object, types.FrameType)
+   83:     return isinstance(object, types.FrameType)
        
 >>>>>> def iscode(object):
            """Return true if the object is a code object.
@@ -512,7 +512,7 @@
                co_nlocals          number of local variables
                co_stacksize        virtual machine stack space required
                co_varnames         tuple of names of arguments and local variables"""
-   63:     return isinstance(object, types.CodeType)
+   83:     return isinstance(object, types.CodeType)
        
 >>>>>> def isbuiltin(object):
            """Return true if the object is a built-in function or method.
@@ -760,12 +760,12 @@
           :exc:`ValueError` is raised if a cycle is encountered.
        
            """
- 2594:     f = func  # remember the original func for error reporting
+ 2683:     f = func  # remember the original func for error reporting
            # Memoise by id to tolerate non-hashable objects, but store objects to
            # ensure they aren't destroyed, which would allow their IDs to be reused.
- 2594:     memo = {id(f): f}
- 2594:     recursion_limit = sys.getrecursionlimit()
- 2609:     while not isinstance(func, type) and hasattr(func, '__wrapped__'):
+ 2683:     memo = {id(f): f}
+ 2683:     recursion_limit = sys.getrecursionlimit()
+ 2698:     while not isinstance(func, type) and hasattr(func, '__wrapped__'):
    35:         if stop is not None and stop(func):
    20:             break
    15:         func = func.__wrapped__
@@ -773,7 +773,7 @@
    15:         if (id_func in memo) or (len(memo) >= recursion_limit):
 >>>>>>             raise ValueError('wrapper loop when unwrapping {!r}'.format(f))
    15:         memo[id_func] = func
- 2594:     return func
+ 2683:     return func
        
        # -------------------------------------------------- source code extraction
 >>>>>> def indentsize(line):
@@ -903,11 +903,11 @@
        
 >>>>>> def getfile(object):
            """Work out which source or compiled file an object was defined in."""
-   63:     if ismodule(object):
+   83:     if ismodule(object):
 >>>>>>         if getattr(object, '__file__', None):
 >>>>>>             return object.__file__
 >>>>>>         raise TypeError('{!r} is a built-in module'.format(object))
-   63:     if isclass(object):
+   83:     if isclass(object):
 >>>>>>         if hasattr(object, '__module__'):
 >>>>>>             module = sys.modules.get(object.__module__)
 >>>>>>             if getattr(module, '__file__', None):
@@ -915,16 +915,16 @@
 >>>>>>             if object.__module__ == '__main__':
 >>>>>>                 raise OSError('source code not available')
 >>>>>>         raise TypeError('{!r} is a built-in class'.format(object))
-   63:     if ismethod(object):
+   83:     if ismethod(object):
 >>>>>>         object = object.__func__
-   63:     if isfunction(object):
+   83:     if isfunction(object):
 >>>>>>         object = object.__code__
-   63:     if istraceback(object):
+   83:     if istraceback(object):
 >>>>>>         object = object.tb_frame
-   63:     if isframe(object):
+   83:     if isframe(object):
 >>>>>>         object = object.f_code
-   63:     if iscode(object):
-   63:         return object.co_filename
+   83:     if iscode(object):
+   83:         return object.co_filename
 >>>>>>     raise TypeError('module, class, method, function, traceback, frame, or '
 >>>>>>                     'code object was expected, got {}'.format(
 >>>>>>                     type(object).__name__))
@@ -2367,8 +2367,8 @@
 >>>>>>                              globals=None, locals=None, eval_str=False):
            """Private helper: constructs Signature for the given python function."""
        
-  202:     is_duck_function = False
-  202:     if not isfunction(func):
+  240:     is_duck_function = False
+  240:     if not isfunction(func):
 >>>>>>         if _signature_is_functionlike(func):
 >>>>>>             is_duck_function = True
                else:
@@ -2376,45 +2376,45 @@
                    # of pure function:
 >>>>>>             raise TypeError('{!r} is not a Python function'.format(func))
        
-  202:     s = getattr(func, "__text_signature__", None)
-  202:     if s:
+  240:     s = getattr(func, "__text_signature__", None)
+  240:     if s:
 >>>>>>         return _signature_fromstr(cls, func, s, skip_bound_arg)
        
-  202:     Parameter = cls._parameter_cls
+  240:     Parameter = cls._parameter_cls
        
            # Parameter information.
-  202:     func_code = func.__code__
-  202:     pos_count = func_code.co_argcount
-  202:     arg_names = func_code.co_varnames
-  202:     posonly_count = func_code.co_posonlyargcount
-  202:     positional = arg_names[:pos_count]
-  202:     keyword_only_count = func_code.co_kwonlyargcount
-  202:     keyword_only = arg_names[pos_count:pos_count + keyword_only_count]
-  202:     annotations = get_annotations(func, globals=globals, locals=locals, eval_str=eval_str)
-  202:     defaults = func.__defaults__
-  202:     kwdefaults = func.__kwdefaults__
+  240:     func_code = func.__code__
+  240:     pos_count = func_code.co_argcount
+  240:     arg_names = func_code.co_varnames
+  240:     posonly_count = func_code.co_posonlyargcount
+  240:     positional = arg_names[:pos_count]
+  240:     keyword_only_count = func_code.co_kwonlyargcount
+  240:     keyword_only = arg_names[pos_count:pos_count + keyword_only_count]
+  240:     annotations = get_annotations(func, globals=globals, locals=locals, eval_str=eval_str)
+  240:     defaults = func.__defaults__
+  240:     kwdefaults = func.__kwdefaults__
        
-  202:     if defaults:
+  240:     if defaults:
 >>>>>>         pos_default_count = len(defaults)
            else:
-  202:         pos_default_count = 0
+  240:         pos_default_count = 0
        
-  202:     parameters = []
+  240:     parameters = []
        
-  202:     non_default_count = pos_count - pos_default_count
-  202:     posonly_left = posonly_count
+  240:     non_default_count = pos_count - pos_default_count
+  240:     posonly_left = posonly_count
        
            # Non-keyword-only parameters w/o defaults.
-  264:     for name in positional[:non_default_count]:
-   62:         kind = _POSITIONAL_ONLY if posonly_left else _POSITIONAL_OR_KEYWORD
-   62:         annotation = annotations.get(name, _empty)
-  124:         parameters.append(Parameter(name, annotation=annotation,
-   62:                                     kind=kind))
-   62:         if posonly_left:
+  308:     for name in positional[:non_default_count]:
+   68:         kind = _POSITIONAL_ONLY if posonly_left else _POSITIONAL_OR_KEYWORD
+   68:         annotation = annotations.get(name, _empty)
+  136:         parameters.append(Parameter(name, annotation=annotation,
+   68:                                     kind=kind))
+   68:         if posonly_left:
 >>>>>>             posonly_left -= 1
        
            # ... w/ defaults.
-  202:     for offset, name in enumerate(positional[non_default_count:]):
+  240:     for offset, name in enumerate(positional[non_default_count:]):
 >>>>>>         kind = _POSITIONAL_ONLY if posonly_left else _POSITIONAL_OR_KEYWORD
 >>>>>>         annotation = annotations.get(name, _empty)
 >>>>>>         parameters.append(Parameter(name, annotation=annotation,
@@ -2424,14 +2424,14 @@
 >>>>>>             posonly_left -= 1
        
            # *args
-  202:     if func_code.co_flags & CO_VARARGS:
+  240:     if func_code.co_flags & CO_VARARGS:
 >>>>>>         name = arg_names[pos_count + keyword_only_count]
 >>>>>>         annotation = annotations.get(name, _empty)
 >>>>>>         parameters.append(Parameter(name, annotation=annotation,
 >>>>>>                                     kind=_VAR_POSITIONAL))
        
            # Keyword-only parameters.
-  202:     for name in keyword_only:
+  240:     for name in keyword_only:
 >>>>>>         default = _empty
 >>>>>>         if kwdefaults is not None:
 >>>>>>             default = kwdefaults.get(name, _empty)
@@ -2441,7 +2441,7 @@
 >>>>>>                                     kind=_KEYWORD_ONLY,
 >>>>>>                                     default=default))
            # **kwargs
-  202:     if func_code.co_flags & CO_VARKEYWORDS:
+  240:     if func_code.co_flags & CO_VARKEYWORDS:
 >>>>>>         index = pos_count + keyword_only_count
 >>>>>>         if func_code.co_flags & CO_VARARGS:
 >>>>>>             index += 1
@@ -2453,9 +2453,9 @@
        
            # Is 'func' is a pure Python function - don't validate the
            # parameters list (for correct order and defaults), it should be OK.
-  404:     return cls(parameters,
-  202:                return_annotation=annotations.get('return', _empty),
-  202:                __validate_parameters__=is_duck_function)
+  480:     return cls(parameters,
+  240:                return_annotation=annotations.get('return', _empty),
+  240:                __validate_parameters__=is_duck_function)
        
        
 >>>>>> def _descriptor_get(descriptor, obj):
@@ -2479,18 +2479,18 @@
            callable objects.
            """
        
-  408:     _get_signature_of = functools.partial(_signature_from_callable,
-  204:                                 follow_wrapper_chains=follow_wrapper_chains,
-  204:                                 skip_bound_arg=skip_bound_arg,
-  204:                                 globals=globals,
-  204:                                 locals=locals,
-  204:                                 sigcls=sigcls,
-  204:                                 eval_str=eval_str)
+  484:     _get_signature_of = functools.partial(_signature_from_callable,
+  242:                                 follow_wrapper_chains=follow_wrapper_chains,
+  242:                                 skip_bound_arg=skip_bound_arg,
+  242:                                 globals=globals,
+  242:                                 locals=locals,
+  242:                                 sigcls=sigcls,
+  242:                                 eval_str=eval_str)
        
-  204:     if not callable(obj):
+  242:     if not callable(obj):
 >>>>>>         raise TypeError('{!r} is not a callable object'.format(obj))
        
-  204:     if isinstance(obj, types.MethodType):
+  242:     if isinstance(obj, types.MethodType):
                # In this case we skip the first parameter of the underlying
                # function (usually `self` or `cls`).
 >>>>>>         sig = _get_signature_of(obj.__func__)
@@ -2501,21 +2501,21 @@
 >>>>>>             return sig
        
            # Was this function wrapped by a decorator?
-  204:     if follow_wrapper_chains:
+  242:     if follow_wrapper_chains:
                # Unwrap until we find an explicit signature or a MethodType (which will be
                # handled explicitly below).
-  204:         obj = unwrap(obj, stop=(lambda f: hasattr(f, "__signature__")
+  242:         obj = unwrap(obj, stop=(lambda f: hasattr(f, "__signature__")
 >>>>>>                                 or isinstance(f, types.MethodType)))
-  204:         if isinstance(obj, types.MethodType):
+  242:         if isinstance(obj, types.MethodType):
                    # If the unwrapped object is a *method*, we might want to
                    # skip its first parameter (self).
                    # See test_signature_wrapped_bound_method for details.
 >>>>>>             return _get_signature_of(obj)
        
-  204:     try:
-  204:         sig = obj.__signature__
-  204:     except AttributeError:
-  204:         pass
+  242:     try:
+  242:         sig = obj.__signature__
+  242:     except AttributeError:
+  242:         pass
            else:
 >>>>>>         if sig is not None:
                    # since __text_signature__ is not writable on classes, __signature__
@@ -2532,10 +2532,10 @@
 >>>>>>                     'attribute'.format(o_sig))
 >>>>>>             return sig
        
-  204:     try:
-  204:         partialmethod = obj._partialmethod
-  204:     except AttributeError:
-  204:         pass
+  242:     try:
+  242:         partialmethod = obj._partialmethod
+  242:     except AttributeError:
+  242:         pass
            else:
 >>>>>>         if isinstance(partialmethod, functools.partialmethod):
                    # Unbound partialmethod (see functools.partialmethod)
@@ -2560,12 +2560,12 @@
 >>>>>>                 new_params = (first_wrapped_param,) + sig_params
 >>>>>>                 return sig.replace(parameters=new_params)
        
-  204:     if isfunction(obj) or _signature_is_functionlike(obj):
+  242:     if isfunction(obj) or _signature_is_functionlike(obj):
                # If it's a pure Python function, or an object that is duck type
                # of a Python function (Cython functions, for instance), then:
-  404:         return _signature_from_function(sigcls, obj,
-  202:                                         skip_bound_arg=skip_bound_arg,
-  202:                                         globals=globals, locals=locals, eval_str=eval_str)
+  480:         return _signature_from_function(sigcls, obj,
+  240:                                         skip_bound_arg=skip_bound_arg,
+  240:                                         globals=globals, locals=locals, eval_str=eval_str)
        
     2:     if _signature_is_builtin(obj):
     2:         return _signature_from_builtin(sigcls, obj,
@@ -2710,26 +2710,26 @@
 >>>>>>     empty = _empty
        
 >>>>>>     def __init__(self, name, kind, *, default=_empty, annotation=_empty):
-   66:         try:
-   66:             self._kind = _ParameterKind(kind)
+   72:         try:
+   72:             self._kind = _ParameterKind(kind)
 >>>>>>         except ValueError:
 >>>>>>             raise ValueError(f'value {kind!r} is not a valid Parameter.kind')
-   66:         if default is not _empty:
+   72:         if default is not _empty:
 >>>>>>             if self._kind in (_VAR_POSITIONAL, _VAR_KEYWORD):
 >>>>>>                 msg = '{} parameters cannot have default values'
 >>>>>>                 msg = msg.format(self._kind.description)
 >>>>>>                 raise ValueError(msg)
-   66:         self._default = default
-   66:         self._annotation = annotation
+   72:         self._default = default
+   72:         self._annotation = annotation
        
-   66:         if name is _empty:
+   72:         if name is _empty:
 >>>>>>             raise ValueError('name is a required attribute for Parameter')
        
-   66:         if not isinstance(name, str):
+   72:         if not isinstance(name, str):
 >>>>>>             msg = 'name must be a str, not a {}'.format(type(name).__name__)
 >>>>>>             raise TypeError(msg)
        
-   66:         if name[0] == '.' and name[1:].isdigit():
+   72:         if name[0] == '.' and name[1:].isdigit():
                    # These are implicit arguments generated by comprehensions. In
                    # order to provide a friendlier interface to users, we recast
                    # their name as "implicitN" and treat them as positional-only.
@@ -2746,11 +2746,11 @@
        
                # It's possible for C functions to have a positional-only parameter
                # where the name is a keyword, so for compatibility we'll allow it.
-   66:         is_keyword = iskeyword(name) and self._kind is not _POSITIONAL_ONLY
-   66:         if is_keyword or not name.isidentifier():
+   72:         is_keyword = iskeyword(name) and self._kind is not _POSITIONAL_ONLY
+   72:         if is_keyword or not name.isidentifier():
 >>>>>>             raise ValueError('{!r} is not a valid parameter name'.format(name))
        
-   66:         self._name = name
+   72:         self._name = name
        
 >>>>>>     def __reduce__(self):
 >>>>>>         return (type(self),
@@ -2764,11 +2764,11 @@
        
 >>>>>>     @property
 >>>>>>     def name(self):
-  116:         return self._name
+  126:         return self._name
        
 >>>>>>     @property
 >>>>>>     def default(self):
-   63:         return self._default
+   69:         return self._default
        
 >>>>>>     @property
 >>>>>>     def annotation(self):
@@ -2776,7 +2776,7 @@
        
 >>>>>>     @property
 >>>>>>     def kind(self):
-  119:         return self._kind
+  129:         return self._kind
        
 >>>>>>     def replace(self, *, name=_void, kind=_void,
 >>>>>>                 annotation=_void, default=_void):
@@ -3001,10 +3001,10 @@
                objects and 'return_annotation'.  All arguments are optional.
                """
        
-  204:         if parameters is None:
+  242:         if parameters is None:
 >>>>>>             params = OrderedDict()
                else:
-  204:             if __validate_parameters__:
+  242:             if __validate_parameters__:
     2:                 params = OrderedDict()
     2:                 top_kind = _POSITIONAL_ONLY
     2:                 seen_default = False
@@ -3042,22 +3042,22 @@
        
     5:                     params[name] = param
                    else:
-  466:                 params = OrderedDict((param.name, param) for param in parameters)
+  548:                 params = OrderedDict((param.name, param) for param in parameters)
        
-  204:         self._parameters = types.MappingProxyType(params)
-  204:         self._return_annotation = return_annotation
+  242:         self._parameters = types.MappingProxyType(params)
+  242:         self._return_annotation = return_annotation
        
 >>>>>>     @classmethod
 >>>>>>     def from_callable(cls, obj, *,
 >>>>>>                       follow_wrapped=True, globals=None, locals=None, eval_str=False):
                """Constructs Signature for the given callable object."""
-  406:         return _signature_from_callable(obj, sigcls=cls,
-  203:                                         follow_wrapper_chains=follow_wrapped,
-  203:                                         globals=globals, locals=locals, eval_str=eval_str)
+  482:         return _signature_from_callable(obj, sigcls=cls,
+  241:                                         follow_wrapper_chains=follow_wrapped,
+  241:                                         globals=globals, locals=locals, eval_str=eval_str)
        
 >>>>>>     @property
 >>>>>>     def parameters(self):
-  204:         return self._parameters
+  242:         return self._parameters
        
 >>>>>>     @property
 >>>>>>     def return_annotation(self):
@@ -3307,8 +3307,8 @@
        
 >>>>>> def signature(obj, *, follow_wrapped=True, globals=None, locals=None, eval_str=False):
            """Get a signature object for the passed callable."""
-  406:     return Signature.from_callable(obj, follow_wrapped=follow_wrapped,
-  203:                                    globals=globals, locals=locals, eval_str=eval_str)
+  482:     return Signature.from_callable(obj, follow_wrapped=follow_wrapped,
+  241:                                    globals=globals, locals=locals, eval_str=eval_str)
        
        
 >>>>>> class BufferFlags(enum.IntFlag):

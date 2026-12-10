@@ -68,7 +68,7 @@
     1: def _is_instance_mock(obj):
            # can't use isinstance on Mock objects because they override __class__
            # The base class for all mocks is NonCallableMock
-   24:     return issubclass(type(obj), NonCallableMock)
+   84:     return issubclass(type(obj), NonCallableMock)
        
        
     1: def _is_exception(obj):
@@ -81,10 +81,10 @@
     1: def _extract_mock(obj):
            # Autospecced functions will return a FunctionType with "mock" attribute
            # which is the actual mock object that needs to be used.
-    4:     if isinstance(obj, FunctionTypes) and hasattr(obj, 'mock'):
+   29:     if isinstance(obj, FunctionTypes) and hasattr(obj, 'mock'):
 >>>>>>         return obj.mock
            else:
-    4:         return obj
+   29:         return obj
        
        
     1: def _get_signature_object(func, as_instance, eat_self):
@@ -282,7 +282,7 @@
        
        
     1: def _is_magic(name):
-   11:     return '__%s__' % name[2:-2] == name
+   24:     return '__%s__' % name[2:-2] == name
        
        
     2: class _SentinelObject(object):
@@ -330,14 +330,14 @@
     8:     _allowed_names.add(name)
     8:     _the_name = '_mock_' + name
     8:     def _get(self, name=name, _the_name=_the_name):
-   19:         sig = self._mock_delegate
-   19:         if sig is None:
-   19:             return getattr(self, _the_name)
+   42:         sig = self._mock_delegate
+   42:         if sig is None:
+   42:             return getattr(self, _the_name)
 >>>>>>         return getattr(sig, name)
     8:     def _set(self, value, name=name, _the_name=_the_name):
-   12:         sig = self._mock_delegate
-   12:         if sig is None:
-   12:             self.__dict__[_the_name] = value
+   27:         sig = self._mock_delegate
+   27:         if sig is None:
+   27:             self.__dict__[_the_name] = value
                else:
 >>>>>>             setattr(sig, name, value)
        
@@ -366,30 +366,30 @@
        
        
     1: def _check_and_set_parent(parent, value, name, new_name):
-    4:     value = _extract_mock(value)
+   29:     value = _extract_mock(value)
        
-    4:     if not _is_instance_mock(value):
-    4:         return False
->>>>>>     if ((value._mock_name or value._mock_new_name) or
->>>>>>         (value._mock_parent is not None) or
->>>>>>         (value._mock_new_parent is not None)):
+   29:     if not _is_instance_mock(value):
+   24:         return False
+    5:     if ((value._mock_name or value._mock_new_name) or
+    5:         (value._mock_parent is not None) or
+    5:         (value._mock_new_parent is not None)):
 >>>>>>         return False
        
->>>>>>     _parent = parent
->>>>>>     while _parent is not None:
+    5:     _parent = parent
+   15:     while _parent is not None:
                # setting a mock (value) as a child or return value of itself
                # should not modify the mock
->>>>>>         if _parent is value:
+   10:         if _parent is value:
 >>>>>>             return False
->>>>>>         _parent = _parent._mock_new_parent
+   10:         _parent = _parent._mock_new_parent
        
->>>>>>     if new_name:
->>>>>>         value._mock_new_parent = parent
->>>>>>         value._mock_new_name = new_name
->>>>>>     if name:
+    5:     if new_name:
+    5:         value._mock_new_parent = parent
+    5:         value._mock_new_name = new_name
+    5:     if name:
 >>>>>>         value._mock_parent = parent
 >>>>>>         value._mock_name = name
->>>>>>     return True
+    5:     return True
        
        # Internal class to identify if we wrapped an iterator object or not.
     2: class _MockIter(object):
@@ -402,7 +402,7 @@
     1:     _mock_return_value = DEFAULT
     1:     _mock_side_effect = None
     1:     def __init__(self, /, *args, **kwargs):
-    8:         pass
+   23:         pass
        
        
        
@@ -425,15 +425,15 @@
                # every instance has its own class
                # so we can create magic methods on the
                # class without stomping on other mocks
-    8:         bases = (cls,)
-    8:         if not issubclass(cls, AsyncMockMixin):
+   23:         bases = (cls,)
+   23:         if not issubclass(cls, AsyncMockMixin):
                    # Check if spec is an async object or function
-    8:             spec_arg = spec_set or spec
-    8:             if spec_arg is not None and _is_async_obj(spec_arg):
+   23:             spec_arg = spec_set or spec
+   23:             if spec_arg is not None and _is_async_obj(spec_arg):
 >>>>>>                 bases = (AsyncMockMixin, cls)
-    8:         new = type(cls.__name__, bases, {'__doc__': cls.__doc__})
-    8:         instance = _safe_super(NonCallableMock, cls).__new__(new)
-    8:         return instance
+   23:         new = type(cls.__name__, bases, {'__doc__': cls.__doc__})
+   23:         instance = _safe_super(NonCallableMock, cls).__new__(new)
+   23:         return instance
        
        
     1:     def __init__(
@@ -441,43 +441,43 @@
     1:             parent=None, _spec_state=None, _new_name='', _new_parent=None,
     1:             _spec_as_instance=False, _eat_self=None, unsafe=False, **kwargs
                ):
-    8:         if _new_parent is None:
-    4:             _new_parent = parent
+   23:         if _new_parent is None:
+   14:             _new_parent = parent
        
-    8:         __dict__ = self.__dict__
-    8:         __dict__['_mock_parent'] = parent
-    8:         __dict__['_mock_name'] = name
-    8:         __dict__['_mock_new_name'] = _new_name
-    8:         __dict__['_mock_new_parent'] = _new_parent
-    8:         __dict__['_mock_sealed'] = False
+   23:         __dict__ = self.__dict__
+   23:         __dict__['_mock_parent'] = parent
+   23:         __dict__['_mock_name'] = name
+   23:         __dict__['_mock_new_name'] = _new_name
+   23:         __dict__['_mock_new_parent'] = _new_parent
+   23:         __dict__['_mock_sealed'] = False
        
-    8:         if spec_set is not None:
+   23:         if spec_set is not None:
 >>>>>>             spec = spec_set
 >>>>>>             spec_set = True
-    8:         if _eat_self is None:
-    8:             _eat_self = parent is not None
+   23:         if _eat_self is None:
+   23:             _eat_self = parent is not None
        
-    8:         self._mock_add_spec(spec, spec_set, _spec_as_instance, _eat_self)
+   23:         self._mock_add_spec(spec, spec_set, _spec_as_instance, _eat_self)
        
-    8:         __dict__['_mock_children'] = {}
-    8:         __dict__['_mock_wraps'] = wraps
-    8:         __dict__['_mock_delegate'] = None
+   23:         __dict__['_mock_children'] = {}
+   23:         __dict__['_mock_wraps'] = wraps
+   23:         __dict__['_mock_delegate'] = None
        
-    8:         __dict__['_mock_called'] = False
-    8:         __dict__['_mock_call_args'] = None
-    8:         __dict__['_mock_call_count'] = 0
-    8:         __dict__['_mock_call_args_list'] = _CallList()
-    8:         __dict__['_mock_mock_calls'] = _CallList()
+   23:         __dict__['_mock_called'] = False
+   23:         __dict__['_mock_call_args'] = None
+   23:         __dict__['_mock_call_count'] = 0
+   23:         __dict__['_mock_call_args_list'] = _CallList()
+   23:         __dict__['_mock_mock_calls'] = _CallList()
        
-    8:         __dict__['method_calls'] = _CallList()
-    8:         __dict__['_mock_unsafe'] = unsafe
+   23:         __dict__['method_calls'] = _CallList()
+   23:         __dict__['_mock_unsafe'] = unsafe
        
-    8:         if kwargs:
+   23:         if kwargs:
 >>>>>>             self.configure_mock(**kwargs)
        
-   16:         _safe_super(NonCallableMock, self).__init__(
-    8:             spec, wraps, name, spec_set, parent,
-    8:             _spec_state
+   46:         _safe_super(NonCallableMock, self).__init__(
+   23:             spec, wraps, name, spec_set, parent,
+   23:             _spec_state
                )
        
        
@@ -507,14 +507,14 @@
        
     2:     def _mock_add_spec(self, spec, spec_set, _spec_as_instance=False,
     1:                        _eat_self=False):
-    8:         if _is_instance_mock(spec):
+   23:         if _is_instance_mock(spec):
 >>>>>>             raise InvalidSpecError(f'Cannot spec a Mock object. [object={spec!r}]')
        
-    8:         _spec_class = None
-    8:         _spec_signature = None
-    8:         _spec_asyncs = []
+   23:         _spec_class = None
+   23:         _spec_signature = None
+   23:         _spec_asyncs = []
        
-    8:         if spec is not None and not _is_list(spec):
+   23:         if spec is not None and not _is_list(spec):
 >>>>>>             if isinstance(spec, type):
 >>>>>>                 _spec_class = spec
                    else:
@@ -531,32 +531,32 @@
        
 >>>>>>             spec = spec_list
        
-    8:         __dict__ = self.__dict__
-    8:         __dict__['_spec_class'] = _spec_class
-    8:         __dict__['_spec_set'] = spec_set
-    8:         __dict__['_spec_signature'] = _spec_signature
-    8:         __dict__['_mock_methods'] = spec
-    8:         __dict__['_spec_asyncs'] = _spec_asyncs
+   23:         __dict__ = self.__dict__
+   23:         __dict__['_spec_class'] = _spec_class
+   23:         __dict__['_spec_set'] = spec_set
+   23:         __dict__['_spec_signature'] = _spec_signature
+   23:         __dict__['_mock_methods'] = spec
+   23:         __dict__['_spec_asyncs'] = _spec_asyncs
        
     1:     def __get_return_value(self):
-    4:         ret = self._mock_return_value
-    4:         if self._mock_delegate is not None:
+    9:         ret = self._mock_return_value
+    9:         if self._mock_delegate is not None:
 >>>>>>             ret = self._mock_delegate.return_value
        
-    4:         if ret is DEFAULT and self._mock_wraps is None:
+    9:         if ret is DEFAULT and self._mock_wraps is None:
 >>>>>>             ret = self._get_child_mock(
 >>>>>>                 _new_parent=self, _new_name='()'
                    )
 >>>>>>             self.return_value = ret
-    4:         return ret
+    9:         return ret
        
        
     1:     def __set_return_value(self, value):
-    4:         if self._mock_delegate is not None:
+    9:         if self._mock_delegate is not None:
 >>>>>>             self._mock_delegate.return_value = value
                else:
-    4:             self._mock_return_value = value
-    4:             _check_and_set_parent(self, value, None, '()')
+    9:             self._mock_return_value = value
+    9:             _check_and_set_parent(self, value, None, '()')
        
     1:     __return_value_doc = "The value to be returned when the mock is called."
     2:     return_value = property(__get_return_value, __set_return_value,
@@ -565,8 +565,8 @@
        
     2:     @property
     2:     def __class__(self):
-    7:         if self._spec_class is None:
-    7:             return type(self)
+   25:         if self._spec_class is None:
+   25:             return type(self)
 >>>>>>         return self._spec_class
        
     1:     called = _delegating_property('called')
@@ -577,9 +577,9 @@
        
        
     1:     def __get_side_effect(self):
-    4:         delegated = self._mock_delegate
-    4:         if delegated is None:
-    4:             return self._mock_side_effect
+    9:         delegated = self._mock_delegate
+    9:         if delegated is None:
+    9:             return self._mock_side_effect
 >>>>>>         sf = delegated.side_effect
 >>>>>>         if (sf is not None and not callable(sf)
 >>>>>>                 and not isinstance(sf, _MockIter) and not _is_exception(sf)):
@@ -588,10 +588,10 @@
 >>>>>>         return sf
        
     1:     def __set_side_effect(self, value):
-    8:         value = _try_iter(value)
-    8:         delegated = self._mock_delegate
-    8:         if delegated is None:
-    8:             self._mock_side_effect = value
+   23:         value = _try_iter(value)
+   23:         delegated = self._mock_delegate
+   23:         if delegated is None:
+   23:             self._mock_side_effect = value
                else:
 >>>>>>             delegated.side_effect = value
        
@@ -651,37 +651,37 @@
        
        
     1:     def __getattr__(self, name):
-   19:         if name in {'_mock_methods', '_mock_unsafe'}:
-    8:             raise AttributeError(name)
-   11:         elif self._mock_methods is not None:
+   47:         if name in {'_mock_methods', '_mock_unsafe'}:
+   23:             raise AttributeError(name)
+   24:         elif self._mock_methods is not None:
 >>>>>>             if name not in self._mock_methods or name in _all_magics:
 >>>>>>                 raise AttributeError("Mock object has no attribute %r" % name)
-   11:         elif _is_magic(name):
+   24:         elif _is_magic(name):
 >>>>>>             raise AttributeError(name)
-   11:         if not self._mock_unsafe and (not self._mock_methods or name not in self._mock_methods):
-   11:             if name.startswith(('assert', 'assret', 'asert', 'aseert', 'assrt')) or name in _ATTRIB_DENY_LIST:
+   24:         if not self._mock_unsafe and (not self._mock_methods or name not in self._mock_methods):
+   24:             if name.startswith(('assert', 'assret', 'asert', 'aseert', 'assrt')) or name in _ATTRIB_DENY_LIST:
 >>>>>>                 raise AttributeError(
 >>>>>>                     f"{name!r} is not a valid assertion. Use a spec "
 >>>>>>                     f"for the mock if {name!r} is meant to be an attribute.")
        
-   22:         with NonCallableMock._lock:
-   11:             result = self._mock_children.get(name)
-   11:             if result is _deleted:
+   48:         with NonCallableMock._lock:
+   24:             result = self._mock_children.get(name)
+   24:             if result is _deleted:
 >>>>>>                 raise AttributeError(name)
-   11:             elif result is None:
-    4:                 wraps = None
-    4:                 if self._mock_wraps is not None:
+   24:             elif result is None:
+    9:                 wraps = None
+    9:                 if self._mock_wraps is not None:
                            # XXXX should we get the attribute without triggering code
                            # execution?
 >>>>>>                     wraps = getattr(self._mock_wraps, name)
        
-    8:                 result = self._get_child_mock(
-    4:                     parent=self, name=name, wraps=wraps, _new_name=name,
-    4:                     _new_parent=self
+   18:                 result = self._get_child_mock(
+    9:                     parent=self, name=name, wraps=wraps, _new_name=name,
+    9:                     _new_parent=self
                        )
-    4:                 self._mock_children[name]  = result
+    9:                 self._mock_children[name]  = result
        
-    7:             elif isinstance(result, _SpecState):
+   15:             elif isinstance(result, _SpecState):
 >>>>>>                 try:
 >>>>>>                     result = create_autospec(
 >>>>>>                         result.spec, result.spec_set, result.instance,
@@ -695,7 +695,7 @@
 >>>>>>                         f'[target={self!r}, attr={result.spec!r}]')
 >>>>>>                 self._mock_children[name]  = result
        
-   11:         return result
+   24:         return result
        
        
     1:     def _extract_mock_name(self):
@@ -765,17 +765,17 @@
        
        
     1:     def __setattr__(self, name, value):
-   36:         if name in _allowed_names:
+  121:         if name in _allowed_names:
                    # property setters go through here
-   36:             return object.__setattr__(self, name, value)
->>>>>>         elif (self._spec_set and self._mock_methods is not None and
+  101:             return object.__setattr__(self, name, value)
+   20:         elif (self._spec_set and self._mock_methods is not None and
 >>>>>>             name not in self._mock_methods and
 >>>>>>             name not in self.__dict__):
 >>>>>>             raise AttributeError("Mock object has no attribute '%s'" % name)
->>>>>>         elif name in _unsupported_magics:
+   20:         elif name in _unsupported_magics:
 >>>>>>             msg = 'Attempting to set unsupported magic method %r.' % name
 >>>>>>             raise AttributeError(msg)
->>>>>>         elif name in _all_magics:
+   20:         elif name in _all_magics:
 >>>>>>             if self._mock_methods is not None and name not in self._mock_methods:
 >>>>>>                 raise AttributeError("Mock object has no attribute '%s'" % name)
        
@@ -789,18 +789,18 @@
 >>>>>>                 _check_and_set_parent(self, value, None, name)
 >>>>>>                 setattr(type(self), name, value)
 >>>>>>                 self._mock_children[name] = value
->>>>>>         elif name == '__class__':
+   20:         elif name == '__class__':
 >>>>>>             self._spec_class = value
 >>>>>>             return
                else:
->>>>>>             if _check_and_set_parent(self, value, name, name):
+   20:             if _check_and_set_parent(self, value, name, name):
 >>>>>>                 self._mock_children[name] = value
        
->>>>>>         if self._mock_sealed and not hasattr(self, name):
+   20:         if self._mock_sealed and not hasattr(self, name):
 >>>>>>             mock_name = f'{self._extract_mock_name()}.{name}'
 >>>>>>             raise AttributeError(f'Cannot set {mock_name}')
        
->>>>>>         return object.__setattr__(self, name, value)
+   20:         return object.__setattr__(self, name, value)
        
        
     1:     def __delattr__(self, name):
@@ -1025,34 +1025,34 @@
        
                For non-callable mocks the callable variant will be used (rather than
                any custom subclass)."""
-    4:         if self._mock_sealed:
+    9:         if self._mock_sealed:
 >>>>>>             attribute = f".{kw['name']}" if "name" in kw else "()"
 >>>>>>             mock_name = self._extract_mock_name() + attribute
 >>>>>>             raise AttributeError(mock_name)
        
-    4:         _new_name = kw.get("_new_name")
-    4:         if _new_name in self.__dict__['_spec_asyncs']:
+    9:         _new_name = kw.get("_new_name")
+    9:         if _new_name in self.__dict__['_spec_asyncs']:
 >>>>>>             return AsyncMock(**kw)
        
-    4:         _type = type(self)
-    4:         if issubclass(_type, MagicMock) and _new_name in _async_method_magics:
+    9:         _type = type(self)
+    9:         if issubclass(_type, MagicMock) and _new_name in _async_method_magics:
                    # Any asynchronous magic becomes an AsyncMock
 >>>>>>             klass = AsyncMock
-    4:         elif issubclass(_type, AsyncMockMixin):
+    9:         elif issubclass(_type, AsyncMockMixin):
 >>>>>>             if (_new_name in _all_sync_magics or
 >>>>>>                     self._mock_methods and _new_name in self._mock_methods):
                        # Any synchronous method on AsyncMock becomes a MagicMock
 >>>>>>                 klass = MagicMock
                    else:
 >>>>>>                 klass = AsyncMock
-    4:         elif not issubclass(_type, CallableMixin):
+    9:         elif not issubclass(_type, CallableMixin):
 >>>>>>             if issubclass(_type, NonCallableMagicMock):
 >>>>>>                 klass = MagicMock
 >>>>>>             elif issubclass(_type, NonCallableMock):
 >>>>>>                 klass = Mock
                else:
-    4:             klass = _type.__mro__[1]
-    4:         return klass(**kw)
+    9:             klass = _type.__mro__[1]
+    9:         return klass(**kw)
        
        
     1:     def _calls_repr(self, prefix="Calls"):
@@ -1093,8 +1093,8 @@
        
        
     1: def _try_iter(obj):
-    8:     if obj is None:
-    8:         return obj
+   23:     if obj is None:
+   23:         return obj
 >>>>>>     if _is_exception(obj):
 >>>>>>         return obj
 >>>>>>     if _callable(obj):
@@ -1112,67 +1112,67 @@
     2:     def __init__(self, spec=None, side_effect=None, return_value=DEFAULT,
     1:                  wraps=None, name=None, spec_set=None, parent=None,
     1:                  _spec_state=None, _new_name='', _new_parent=None, **kwargs):
-    8:         self.__dict__['_mock_return_value'] = return_value
-   24:         _safe_super(CallableMixin, self).__init__(
-    8:             spec, wraps, name, spec_set, parent,
-   16:             _spec_state, _new_name, _new_parent, **kwargs
+   23:         self.__dict__['_mock_return_value'] = return_value
+   69:         _safe_super(CallableMixin, self).__init__(
+   23:             spec, wraps, name, spec_set, parent,
+   46:             _spec_state, _new_name, _new_parent, **kwargs
                )
        
-    8:         self.side_effect = side_effect
+   23:         self.side_effect = side_effect
        
        
     1:     def _mock_check_sig(self, /, *args, **kwargs):
                # stub method that can be replaced with one with a specific signature
-    4:         pass
+    9:         pass
        
        
     1:     def __call__(self, /, *args, **kwargs):
                # can't use self in-case a function / method we are mocking uses self
                # in the signature
-    4:         self._mock_check_sig(*args, **kwargs)
-    4:         self._increment_mock_call(*args, **kwargs)
-    4:         return self._mock_call(*args, **kwargs)
+    9:         self._mock_check_sig(*args, **kwargs)
+    9:         self._increment_mock_call(*args, **kwargs)
+    9:         return self._mock_call(*args, **kwargs)
        
        
     1:     def _mock_call(self, /, *args, **kwargs):
-    4:         return self._execute_mock_call(*args, **kwargs)
+    9:         return self._execute_mock_call(*args, **kwargs)
        
     1:     def _increment_mock_call(self, /, *args, **kwargs):
-    4:         self.called = True
-    4:         self.call_count += 1
+    9:         self.called = True
+    9:         self.call_count += 1
        
                # handle call_args
                # needs to be set here so assertions on call arguments pass before
                # execution in the case of awaited calls
-    4:         _call = _Call((args, kwargs), two=True)
-    4:         self.call_args = _call
-    4:         self.call_args_list.append(_call)
+    9:         _call = _Call((args, kwargs), two=True)
+    9:         self.call_args = _call
+    9:         self.call_args_list.append(_call)
        
                # initial stuff for method_calls:
-    4:         do_method_calls = self._mock_parent is not None
-    4:         method_call_name = self._mock_name
+    9:         do_method_calls = self._mock_parent is not None
+    9:         method_call_name = self._mock_name
        
                # initial stuff for mock_calls:
-    4:         mock_call_name = self._mock_new_name
-    4:         is_a_call = mock_call_name == '()'
-    4:         self.mock_calls.append(_Call(('', args, kwargs)))
+    9:         mock_call_name = self._mock_new_name
+    9:         is_a_call = mock_call_name == '()'
+    9:         self.mock_calls.append(_Call(('', args, kwargs)))
        
                # follow up the chain of mocks:
-    4:         _new_parent = self._mock_new_parent
-    8:         while _new_parent is not None:
+    9:         _new_parent = self._mock_new_parent
+   18:         while _new_parent is not None:
        
                    # handle method_calls:
-    4:             if do_method_calls:
-    4:                 _new_parent.method_calls.append(_Call((method_call_name, args, kwargs)))
-    4:                 do_method_calls = _new_parent._mock_parent is not None
-    4:                 if do_method_calls:
+    9:             if do_method_calls:
+    9:                 _new_parent.method_calls.append(_Call((method_call_name, args, kwargs)))
+    9:                 do_method_calls = _new_parent._mock_parent is not None
+    9:                 if do_method_calls:
 >>>>>>                     method_call_name = _new_parent._mock_name + '.' + method_call_name
        
                    # handle mock_calls:
-    4:             this_mock_call = _Call((mock_call_name, args, kwargs))
-    4:             _new_parent.mock_calls.append(this_mock_call)
+    9:             this_mock_call = _Call((mock_call_name, args, kwargs))
+    9:             _new_parent.mock_calls.append(this_mock_call)
        
-    4:             if _new_parent._mock_new_name:
+    9:             if _new_parent._mock_new_name:
 >>>>>>                 if is_a_call:
 >>>>>>                     dot = ''
                        else:
@@ -1181,14 +1181,14 @@
 >>>>>>                 mock_call_name = _new_parent._mock_new_name + dot + mock_call_name
        
                    # follow the parental chain:
-    4:             _new_parent = _new_parent._mock_new_parent
+    9:             _new_parent = _new_parent._mock_new_parent
        
     1:     def _execute_mock_call(self, /, *args, **kwargs):
                # separate from _increment_mock_call so that awaited functions are
                # executed separately from their call, also AsyncMock overrides this method
        
-    4:         effect = self.side_effect
-    4:         if effect is not None:
+    9:         effect = self.side_effect
+    9:         if effect is not None:
 >>>>>>             if _is_exception(effect):
 >>>>>>                 raise effect
 >>>>>>             elif not _callable(effect):
@@ -1201,8 +1201,8 @@
 >>>>>>             if result is not DEFAULT:
 >>>>>>                 return result
        
-    4:         if self._mock_return_value is not DEFAULT:
-    4:             return self.return_value
+    9:         if self._mock_return_value is not DEFAULT:
+    9:             return self.return_value
        
 >>>>>>         if self._mock_delegate and self._mock_delegate.return_value is not DEFAULT:
 >>>>>>             return self.return_value
@@ -1276,9 +1276,9 @@
        # _check_spec_arg_typos takes kwargs from commands like patch and checks that
        # they don't contain common misspellings of arguments related to autospeccing.
     1: def _check_spec_arg_typos(kwargs_to_check):
-    4:     typos = ("autospect", "auto_spec", "set_spec")
-   16:     for typo in typos:
-   12:         if typo in kwargs_to_check:
+   14:     typos = ("autospect", "auto_spec", "set_spec")
+   56:     for typo in typos:
+   42:         if typo in kwargs_to_check:
 >>>>>>             raise RuntimeError(
 >>>>>>                 f"{typo!r} might be a typo; use unsafe=True if this is intended"
                    )
@@ -1293,7 +1293,7 @@
                    self, getter, attribute, new, spec, create,
     1:             spec_set, autospec, new_callable, kwargs, *, unsafe=False
                ):
-    4:         if new_callable is not None:
+   14:         if new_callable is not None:
 >>>>>>             if new is not DEFAULT:
 >>>>>>                 raise ValueError(
 >>>>>>                     "Cannot use 'new' and 'new_callable' together"
@@ -1302,28 +1302,28 @@
 >>>>>>                 raise ValueError(
 >>>>>>                     "Cannot use 'autospec' and 'new_callable' together"
                        )
-    4:         if not unsafe:
-    4:             _check_spec_arg_typos(kwargs)
-    4:         if _is_instance_mock(spec):
+   14:         if not unsafe:
+   14:             _check_spec_arg_typos(kwargs)
+   14:         if _is_instance_mock(spec):
 >>>>>>             raise InvalidSpecError(
 >>>>>>                 f'Cannot spec attr {attribute!r} as the spec '
 >>>>>>                 f'has already been mocked out. [spec={spec!r}]')
-    4:         if _is_instance_mock(spec_set):
+   14:         if _is_instance_mock(spec_set):
 >>>>>>             raise InvalidSpecError(
 >>>>>>                 f'Cannot spec attr {attribute!r} as the spec_set '
 >>>>>>                 f'target has already been mocked out. [spec_set={spec_set!r}]')
        
-    4:         self.getter = getter
-    4:         self.attribute = attribute
-    4:         self.new = new
-    4:         self.new_callable = new_callable
-    4:         self.spec = spec
-    4:         self.create = create
-    4:         self.has_local = False
-    4:         self.spec_set = spec_set
-    4:         self.autospec = autospec
-    4:         self.kwargs = kwargs
-    4:         self.additional_patchers = []
+   14:         self.getter = getter
+   14:         self.attribute = attribute
+   14:         self.new = new
+   14:         self.new_callable = new_callable
+   14:         self.spec = spec
+   14:         self.create = create
+   14:         self.has_local = False
+   14:         self.spec_set = spec_set
+   14:         self.autospec = autospec
+   14:         self.kwargs = kwargs
+   14:         self.additional_patchers = []
        
        
     1:     def copy(self):
@@ -1411,53 +1411,53 @@
        
        
     1:     def get_original(self):
-    4:         target = self.getter()
-    4:         name = self.attribute
+   14:         target = self.getter()
+   14:         name = self.attribute
        
-    4:         original = DEFAULT
-    4:         local = False
+   14:         original = DEFAULT
+   14:         local = False
        
-    4:         try:
-    4:             original = target.__dict__[name]
+   14:         try:
+   14:             original = target.__dict__[name]
 >>>>>>         except (AttributeError, KeyError):
 >>>>>>             original = getattr(target, name, DEFAULT)
                else:
-    4:             local = True
+   14:             local = True
        
-    4:         if name in _builtins and isinstance(target, ModuleType):
+   14:         if name in _builtins and isinstance(target, ModuleType):
 >>>>>>             self.create = True
        
-    4:         if not self.create and original is DEFAULT:
+   14:         if not self.create and original is DEFAULT:
 >>>>>>             raise AttributeError(
 >>>>>>                 "%s does not have the attribute %r" % (target, name)
                    )
-    4:         return original, local
+   14:         return original, local
        
        
     1:     def __enter__(self):
                """Perform the patch."""
-    4:         new, spec, spec_set = self.new, self.spec, self.spec_set
-    4:         autospec, kwargs = self.autospec, self.kwargs
-    4:         new_callable = self.new_callable
-    4:         self.target = self.getter()
+   14:         new, spec, spec_set = self.new, self.spec, self.spec_set
+   14:         autospec, kwargs = self.autospec, self.kwargs
+   14:         new_callable = self.new_callable
+   14:         self.target = self.getter()
        
                # normalise False to None
-    4:         if spec is False:
+   14:         if spec is False:
 >>>>>>             spec = None
-    4:         if spec_set is False:
+   14:         if spec_set is False:
 >>>>>>             spec_set = None
-    4:         if autospec is False:
+   14:         if autospec is False:
 >>>>>>             autospec = None
        
-    4:         if spec is not None and autospec is not None:
+   14:         if spec is not None and autospec is not None:
 >>>>>>             raise TypeError("Can't specify spec and autospec")
-    4:         if ((spec is not None or autospec is not None) and
+   14:         if ((spec is not None or autospec is not None) and
 >>>>>>             spec_set not in (True, None)):
 >>>>>>             raise TypeError("Can't provide explicit spec_set *and* spec or autospec")
        
-    4:         original, local = self.get_original()
+   14:         original, local = self.get_original()
        
-    4:         if new is DEFAULT and autospec is None:
+   14:         if new is DEFAULT and autospec is None:
     4:             inherit = False
     4:             if spec is True:
                        # set spec to the object we are replacing
@@ -1524,7 +1524,7 @@
 >>>>>>                 _kwargs.pop('name')
 >>>>>>                 new.return_value = Klass(_new_parent=new, _new_name='()',
 >>>>>>                                          **_kwargs)
->>>>>>         elif autospec is not None:
+   10:         elif autospec is not None:
                    # spec is ignored, new *must* be default, spec_set is treated
                    # as a boolean. Should we check spec is not None and that spec_set
                    # is a bool?
@@ -1553,19 +1553,19 @@
        
 >>>>>>             new = create_autospec(autospec, spec_set=spec_set,
 >>>>>>                                   _name=self.attribute, **kwargs)
->>>>>>         elif kwargs:
+   10:         elif kwargs:
                    # can't set keyword args when we aren't creating the mock
                    # XXXX If new is a Mock we could call new.configure_mock(**kwargs)
 >>>>>>             raise TypeError("Can't pass kwargs to a mock we aren't creating")
        
-    4:         new_attr = new
+   14:         new_attr = new
        
-    4:         self.temp_original = original
-    4:         self.is_local = local
-    4:         self._exit_stack = contextlib.ExitStack()
-    4:         try:
-    4:             setattr(self.target, self.attribute, new_attr)
-    4:             if self.attribute_name is not None:
+   14:         self.temp_original = original
+   14:         self.is_local = local
+   14:         self._exit_stack = contextlib.ExitStack()
+   14:         try:
+   14:             setattr(self.target, self.attribute, new_attr)
+   14:             if self.attribute_name is not None:
 >>>>>>                 extra_args = {}
 >>>>>>                 if self.new is DEFAULT:
 >>>>>>                     extra_args[self.attribute_name] =  new
@@ -1575,15 +1575,15 @@
 >>>>>>                         extra_args.update(arg)
 >>>>>>                 return extra_args
        
-    4:             return new
+   14:             return new
 >>>>>>         except:
 >>>>>>             if not self.__exit__(*sys.exc_info()):
 >>>>>>                 raise
        
     1:     def __exit__(self, *exc_info):
                """Undo the patch."""
-    4:         if self.is_local and self.temp_original is not DEFAULT:
-    4:             setattr(self.target, self.attribute, self.temp_original)
+   14:         if self.is_local and self.temp_original is not DEFAULT:
+   14:             setattr(self.target, self.attribute, self.temp_original)
                else:
 >>>>>>             delattr(self.target, self.attribute)
 >>>>>>             if not self.create and (not hasattr(self.target, self.attribute) or
@@ -1593,12 +1593,12 @@
                        # needed for proxy objects like django settings
 >>>>>>                 setattr(self.target, self.attribute, self.temp_original)
        
-    4:         del self.temp_original
-    4:         del self.is_local
-    4:         del self.target
-    4:         exit_stack = self._exit_stack
-    4:         del self._exit_stack
-    4:         return exit_stack.__exit__(*exc_info)
+   14:         del self.temp_original
+   14:         del self.is_local
+   14:         del self.target
+   14:         exit_stack = self._exit_stack
+   14:         del self._exit_stack
+   14:         return exit_stack.__exit__(*exc_info)
        
        
     1:     def start(self):
@@ -1647,14 +1647,14 @@
            When used as a class decorator `patch.object` honours `patch.TEST_PREFIX`
            for choosing which methods to wrap.
            """
-    4:     if type(target) is str:
+   14:     if type(target) is str:
 >>>>>>         raise TypeError(
 >>>>>>             f"{target!r} must be the actual object to be patched, not a str"
                )
-   12:     getter = lambda: target
-    8:     return _patch(
-    4:         getter, attribute, new, spec, create,
-    4:         spec_set, autospec, new_callable, kwargs, unsafe=unsafe
+   42:     getter = lambda: target
+   28:     return _patch(
+   14:         getter, attribute, new, spec, create,
+   14:         spec_set, autospec, new_callable, kwargs, unsafe=unsafe
            )
        
        
@@ -2117,16 +2117,16 @@
        
     2: class MagicMixin(Base):
     1:     def __init__(self, /, *args, **kw):
-    8:         self._mock_set_magics()  # make magic work for kwargs in init
-    8:         _safe_super(MagicMixin, self).__init__(*args, **kw)
-    8:         self._mock_set_magics()  # fix magic broken by upper level init
+   23:         self._mock_set_magics()  # make magic work for kwargs in init
+   23:         _safe_super(MagicMixin, self).__init__(*args, **kw)
+   23:         self._mock_set_magics()  # fix magic broken by upper level init
        
        
     1:     def _mock_set_magics(self):
-   16:         orig_magics = _magics | _async_method_magics
-   16:         these_magics = orig_magics
+   46:         orig_magics = _magics | _async_method_magics
+   46:         these_magics = orig_magics
        
-   16:         if getattr(self, "_mock_methods", None) is not None:
+   46:         if getattr(self, "_mock_methods", None) is not None:
 >>>>>>             these_magics = orig_magics.intersection(self._mock_methods)
        
 >>>>>>             remove_magics = set()
@@ -2138,11 +2138,11 @@
 >>>>>>                     delattr(self, entry)
        
                # don't overwrite existing attributes if called a second time
-   16:         these_magics = these_magics - set(type(self).__dict__)
+   46:         these_magics = these_magics - set(type(self).__dict__)
        
-   16:         _type = type(self)
-  632:         for entry in these_magics:
-  616:             setattr(_type, entry, MagicProxy(entry, self))
+   46:         _type = type(self)
+ 1817:         for entry in these_magics:
+ 1771:             setattr(_type, entry, MagicProxy(entry, self))
        
        
        
@@ -2186,8 +2186,8 @@
        
     2: class MagicProxy(Base):
     1:     def __init__(self, name, parent):
-  616:         self.name = name
-  616:         self.parent = parent
+ 1771:         self.name = name
+ 1771:         self.parent = parent
        
     1:     def create_mock(self):
 >>>>>>         entry = self.name
@@ -2507,21 +2507,21 @@
            """
     2:     def __new__(cls, value=(), name='', parent=None, two=False,
     1:                 from_kall=True):
-   17:         args = ()
-   17:         kwargs = {}
-   17:         _len = len(value)
-   17:         if _len == 3:
-   12:             name, args, kwargs = value
-    5:         elif _len == 2:
-    4:             first, second = value
-    4:             if isinstance(first, str):
+   37:         args = ()
+   37:         kwargs = {}
+   37:         _len = len(value)
+   37:         if _len == 3:
+   27:             name, args, kwargs = value
+   10:         elif _len == 2:
+    9:             first, second = value
+    9:             if isinstance(first, str):
 >>>>>>                 name = first
 >>>>>>                 if isinstance(second, tuple):
 >>>>>>                     args = second
                        else:
 >>>>>>                     kwargs = second
                    else:
-    4:                 args, kwargs = first, second
+    9:                 args, kwargs = first, second
     1:         elif _len == 1:
 >>>>>>             value, = value
 >>>>>>             if isinstance(value, str):
@@ -2531,17 +2531,17 @@
                    else:
 >>>>>>                 kwargs = value
        
-   17:         if two:
-    4:             return tuple.__new__(cls, (args, kwargs))
+   37:         if two:
+    9:             return tuple.__new__(cls, (args, kwargs))
        
-   13:         return tuple.__new__(cls, (name, args, kwargs))
+   28:         return tuple.__new__(cls, (name, args, kwargs))
        
        
     2:     def __init__(self, value=(), name=None, parent=None, two=False,
     1:                  from_kall=True):
-   17:         self._mock_name = name
-   17:         self._mock_parent = parent
-   17:         self._mock_from_kall = from_kall
+   37:         self._mock_name = name
+   37:         self._mock_parent = parent
+   37:         self._mock_from_kall = from_kall
        
        
     1:     def __eq__(self, other):
@@ -2616,26 +2616,26 @@
        
        
     1:     def __getattribute__(self, attr):
-    4:         if attr in tuple.__dict__:
+   10:         if attr in tuple.__dict__:
 >>>>>>             raise AttributeError
-    4:         return tuple.__getattribute__(self, attr)
+   10:         return tuple.__getattribute__(self, attr)
        
        
     1:     def _get_call_arguments(self):
-    2:         if len(self) == 2:
-    2:             args, kwargs = self
+    5:         if len(self) == 2:
+    5:             args, kwargs = self
                else:
 >>>>>>             name, args, kwargs = self
        
-    2:         return args, kwargs
+    5:         return args, kwargs
        
     2:     @property
     2:     def args(self):
-    2:         return self._get_call_arguments()[0]
+    3:         return self._get_call_arguments()[0]
        
     2:     @property
     2:     def kwargs(self):
->>>>>>         return self._get_call_arguments()[1]
+    2:         return self._get_call_arguments()[1]
        
     1:     def __repr__(self):
 >>>>>>         if not self._mock_from_kall:

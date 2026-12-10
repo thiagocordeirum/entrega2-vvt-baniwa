@@ -40,6 +40,8 @@ def test_aceita_email_com_parte_local_dominio_e_dominio_de_topo(valor):
         ("teste@", "CE4 — sem domínio após o @"),
         ("teste@@teste.com", "CE5 — mais de um @"),
         ("teste@teste", "CE6 — domínio sem domínio de topo (DEF-004)"),
+        ("a@b.c", "CE6 — domínio de topo de uma letra só; o menor real tem duas"),
+        ("teste@teste.", "CE6 — ponto final sem domínio de topo"),
         ("   ", "CE7 — somente espaços"),
         ("@teste.com", "sem parte local"),
     ],
@@ -50,6 +52,19 @@ def test_rejeita_email_das_classes_invalidas(valor, classe):
 
 def test_rejeita_email_que_nao_e_texto():
     assert validacao.email_aceitavel(None) is False
+
+
+@pytest.mark.parametrize(
+    "valor",
+    ["  membro@bajauea.com", "membro@bajauea.com  ", "\tmembro@bajauea.com\n"],
+)
+def test_aceita_email_valido_com_espaco_nas_bordas(valor):
+    """Espaço colado por copiar e colar não deve invalidar o endereço.
+
+    Lacuna encontrada por mutation testing: o mutante que removia o
+    `.strip()` antes de validar sobrevivia a' suite.
+    """
+    assert validacao.email_aceitavel(valor) is True
 
 
 # --- campos de texto: limite inferior efetivo (DEF-005) ---------------------

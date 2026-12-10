@@ -200,16 +200,16 @@
 >>>>>>     _cls_type = None
        
 >>>>>>     def __get__(self, instance, ownerclass=None):
-   72:         if instance is None:
+   82:         if instance is None:
     1:             if self.member is not None:
     1:                 return self.member
                    else:
 >>>>>>                 raise AttributeError(
 >>>>>>                         '%r has no attribute %r' % (ownerclass, self.name)
                                )
-   71:         if self.fget is not None:
+   81:         if self.fget is not None:
                    # use previous enum.property
-   71:             return self.fget(instance)
+   81:             return self.fget(instance)
 >>>>>>         elif self._attr_type == 'attr':
                    # look up previous attibute
 >>>>>>             return getattr(self._cls_type, self.name)
@@ -750,11 +750,11 @@
        
                `type`, if set, will be mixed in as the first base class.
                """
-  168:         if cls._member_map_:
+  177:         if cls._member_map_:
                    # simple value lookup if members exist
-  168:             if names is not _not_given:
+  177:             if names is not _not_given:
 >>>>>>                 value = (value, names) + values
-  168:             return cls.__new__(cls, value)
+  177:             return cls.__new__(cls, value)
                # otherwise, functional API: we're creating a new Enum type
 >>>>>>         if names is _not_given and type is None:
                    # no body? no data-type? possibly wrong usage
@@ -1130,13 +1130,13 @@
                # all enum instances are actually created during class construction
                # without calling this method; this method is called by the metaclass'
                # __call__ (i.e. Color(3) ), and by pickle
-  168:         if type(value) is cls:
+  177:         if type(value) is cls:
                    # For lookups like Color(Color.RED)
-   66:             return value
+   72:             return value
                # by-value search for a matching enum member
                # see if it's in the reverse mapping (for hashable values)
-  102:         try:
-  102:             return cls._value2member_map_[value]
+  105:         try:
+  105:             return cls._value2member_map_[value]
 >>>>>>         except KeyError:
                    # Not found, no need to do long O(n) search
 >>>>>>             pass
@@ -1265,7 +1265,7 @@
 >>>>>>         return str.__format__(str(self), format_spec)
        
 >>>>>>     def __hash__(self):
-  156:         return hash(self._name_)
+  176:         return hash(self._name_)
        
 >>>>>>     def __reduce_ex__(self, proto):
 >>>>>>         return self.__class__, (self._value_, )
@@ -1292,7 +1292,7 @@
 >>>>>>     @property
 >>>>>>     def value(self):
                """The value of the Enum member."""
-   71:         return self._value_
+   81:         return self._value_
        
        
 >>>>>> class ReprEnum(Enum):
@@ -1542,10 +1542,10 @@
 >>>>>>         return bool(self._value_)
        
 >>>>>>     def _get_value(self, flag):
-  228:         if isinstance(flag, self.__class__):
-   76:             return flag._value_
-  152:         elif self._member_type_ is not object and isinstance(flag, self._member_type_):
-  152:             return flag
+  234:         if isinstance(flag, self.__class__):
+   78:             return flag._value_
+  156:         elif self._member_type_ is not object and isinstance(flag, self._member_type_):
+  156:             return flag
 >>>>>>         return NotImplemented
        
 >>>>>>     def __or__(self, other):
@@ -1560,15 +1560,15 @@
 >>>>>>         return self.__class__(value | other_value)
        
 >>>>>>     def __and__(self, other):
-   76:         other_value = self._get_value(other)
-   76:         if other_value is NotImplemented:
+   78:         other_value = self._get_value(other)
+   78:         if other_value is NotImplemented:
 >>>>>>             return NotImplemented
        
-  228:         for flag in self, other:
-  152:             if self._get_value(flag) is None:
+  234:         for flag in self, other:
+  156:             if self._get_value(flag) is None:
 >>>>>>                 raise TypeError(f"'{flag}' cannot be combined with other flags with &")
-   76:         value = self._value_
-   76:         return self.__class__(value & other_value)
+   78:         value = self._value_
+   78:         return self.__class__(value & other_value)
        
 >>>>>>     def __xor__(self, other):
 >>>>>>         other_value = self._get_value(other)

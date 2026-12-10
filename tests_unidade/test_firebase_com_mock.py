@@ -125,6 +125,25 @@ def test_corpo_que_nao_e_json_falha_com_mensagem_util():
         firebase.codigo_de_erro(resposta)
 
 
+# --- limitação de taxa do provedor ------------------------------------------
+
+def test_reconhece_a_limitacao_de_taxa_do_provedor():
+    """Excesso de tentativas é condição de ambiente, não defeito do sistema."""
+    resposta = resposta_falsa(
+        400, '{"error":{"code":400,"message":"TOO_MANY_ATTEMPTS_TRY_LATER"}}'
+    )
+
+    assert firebase.limitado_por_taxa(resposta) is True
+
+
+def test_credencial_invalida_nao_e_confundida_com_limitacao_de_taxa():
+    assert firebase.limitado_por_taxa(resposta_falsa(400, ERRO_CREDENCIAL)) is False
+
+
+def test_resposta_de_sucesso_nao_e_limitacao_de_taxa():
+    assert firebase.limitado_por_taxa(resposta_falsa(200, '{"idToken":"abc"}')) is False
+
+
 # --- caminhos que seria caro provocar de verdade ----------------------------
 
 def test_indisponibilidade_do_provedor_e_repassada_sem_mascarar():

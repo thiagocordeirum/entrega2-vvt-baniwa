@@ -22,18 +22,37 @@ from suporte import config, firebase
 pytestmark = [pytest.mark.api, pytest.mark.negativo]
 
 
+def pular_se_limitado(resposta):
+    """Pula o teste quando o provedor recusa por excesso de tentativas.
+
+    Executar a suíte várias vezes seguidas faz o Identity Toolkit responder
+    TOO_MANY_ATTEMPTS_TRY_LATER. Isso não é defeito do sistema sob teste, e
+    falhar aqui tornaria a suíte frágil ao número de execuções. Pular com
+    mensagem explícita preserva o sinal sem produzir falso negativo.
+    """
+    if firebase.limitado_por_taxa(resposta):
+        pytest.skip(
+            "o provedor de autenticação limitou a taxa de tentativas "
+            "(TOO_MANY_ATTEMPTS_TRY_LATER); tente novamente em alguns minutos"
+        )
+
+
 @pytest.fixture(scope="module")
 def resposta_credencial_invalida():
-    return firebase.autenticar(config.EMAIL_INEXISTENTE, config.SENHA_QUALQUER)
+    resposta = firebase.autenticar(config.EMAIL_INEXISTENTE, config.SENHA_QUALQUER)
+    return resposta
 
 
 # --- operação 4: credencial que não confere ---------------------------------
 
 def test_credencial_invalida_responde_400(resposta_credencial_invalida):
+    pular_se_limitado(resposta_credencial_invalida)
+
     assert resposta_credencial_invalida.status == 400
 
 
 def test_credencial_invalida_traz_codigo_de_erro_conhecido(resposta_credencial_invalida):
+    pular_se_limitado(resposta_credencial_invalida)
     codigo = firebase.codigo_de_erro(resposta_credencial_invalida)
 
     assert codigo in firebase.ERROS_DE_CREDENCIAL, (
@@ -43,6 +62,7 @@ def test_credencial_invalida_traz_codigo_de_erro_conhecido(resposta_credencial_i
 
 def test_credencial_invalida_nao_devolve_token(resposta_credencial_invalida):
     """O corpo de erro não pode conter material de sessão."""
+    pular_se_limitado(resposta_credencial_invalida)
     corpo = resposta_credencial_invalida.json()
 
     assert "idToken" not in corpo
@@ -58,6 +78,8 @@ def test_erro_de_autenticacao_nao_revela_se_a_conta_existe():
     """
     primeira = firebase.autenticar(config.EMAIL_INEXISTENTE, config.SENHA_QUALQUER)
     segunda = firebase.autenticar("outro.inexistente.vvt@example.com", "outra-senha-456")
+    pular_se_limitado(primeira)
+    pular_se_limitado(segunda)
 
     assert primeira.status == segunda.status
     assert firebase.codigo_de_erro(primeira) == firebase.codigo_de_erro(segunda)
@@ -67,6 +89,7 @@ def test_erro_de_autenticacao_nao_revela_se_a_conta_existe():
 
 def test_email_malformado_responde_400_com_erro_de_email():
     resposta = firebase.autenticar("teste", config.SENHA_QUALQUER)
+    pular_se_limitado(resposta)
 
     assert resposta.status == 400
     assert firebase.codigo_de_erro(resposta) in firebase.ERROS_DE_CREDENCIAL
@@ -75,6 +98,7 @@ def test_email_malformado_responde_400_com_erro_de_email():
 def test_resposta_de_erro_e_json_com_estrutura_do_firebase():
     """Contrato do corpo de erro: objeto `error` com code, message e status."""
     resposta = firebase.autenticar("teste", config.SENHA_QUALQUER)
+    pular_se_limitado(resposta)
     corpo = resposta.json()
 
     assert isinstance(corpo.get("error"), dict)

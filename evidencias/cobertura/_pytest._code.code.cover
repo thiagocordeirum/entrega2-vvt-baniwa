@@ -63,11 +63,11 @@
 >>>>>>     __slots__ = ("raw",)
        
 >>>>>>     def __init__(self, obj: CodeType) -> None:
-   63:         self.raw = obj
+   83:         self.raw = obj
        
 >>>>>>     @classmethod
 >>>>>>     def from_function(cls, obj: object) -> Code:
-   63:         return cls(getrawcode(obj))
+   83:         return cls(getrawcode(obj))
        
 >>>>>>     def __eq__(self, other):
 >>>>>>         return self.raw == other.raw
@@ -77,7 +77,7 @@
        
 >>>>>>     @property
 >>>>>>     def firstlineno(self) -> int:
-   63:         return self.raw.co_firstlineno - 1
+   83:         return self.raw.co_firstlineno - 1
        
 >>>>>>     @property
 >>>>>>     def name(self) -> str:
@@ -87,15 +87,15 @@
 >>>>>>     def path(self) -> Path | str:
                """Return a path object pointing to source code, or an ``str`` in
                case of ``OSError`` / non-existing file."""
-   63:         filename = inspect.getfile(self.raw)
-   63:         if not filename:
+   83:         filename = inspect.getfile(self.raw)
+   83:         if not filename:
 >>>>>>             return ""
-   63:         try:
-   63:             p = absolutepath(filename)
+   83:         try:
+   83:             p = absolutepath(filename)
                    # maybe don't try this checking
-   63:             if not p.exists():
+   83:             if not p.exists():
 >>>>>>                 raise OSError("path check failed.")
-   63:             return p
+   83:             return p
 >>>>>>         except OSError:
                    # XXX maybe try harder like the weird logic
                    # in the standard lib [linecache.updatecache] does?
@@ -469,8 +469,8 @@
 >>>>>> def stringify_exception(
 >>>>>>     exc: BaseException, include_subexception_msg: bool = True
 >>>>>> ) -> str:
-    1:     try:
-    1:         notes = getattr(exc, "__notes__", [])
+    3:     try:
+    3:         notes = getattr(exc, "__notes__", [])
 >>>>>>     except KeyError:
                # Workaround for https://github.com/python/cpython/issues/98778 on
                # some 3.10 and 3.11 patch versions.
@@ -480,15 +480,15 @@
                else:  # pragma: no cover
                    # exception not related to above bug, reraise
 >>>>>>             raise
-    1:     if not include_subexception_msg and isinstance(exc, BaseExceptionGroup):
+    3:     if not include_subexception_msg and isinstance(exc, BaseExceptionGroup):
 >>>>>>         message = exc.message
            else:
-    1:         message = str(exc)
+    3:         message = str(exc)
        
-    2:     return "\n".join(
-    2:         [
-    1:             message,
-    1:             *notes,
+    6:     return "\n".join(
+    6:         [
+    3:             message,
+    3:             *notes,
                ]
            )
        
@@ -516,10 +516,10 @@
                *,
 >>>>>>         _ispytest: bool = False,
 >>>>>>     ) -> None:
-    1:         check_ispytest(_ispytest)
-    1:         self._excinfo = excinfo
-    1:         self._striptext = striptext
-    1:         self._traceback = traceback
+    3:         check_ispytest(_ispytest)
+    3:         self._excinfo = excinfo
+    3:         self._striptext = striptext
+    3:         self._traceback = traceback
        
 >>>>>>     @classmethod
 >>>>>>     def from_exception(
@@ -585,12 +585,12 @@
 >>>>>>     @classmethod
 >>>>>>     def for_later(cls) -> ExceptionInfo[E]:
                """Return an unfilled ExceptionInfo."""
-    1:         return cls(None, _ispytest=True)
+    3:         return cls(None, _ispytest=True)
        
 >>>>>>     def fill_unfilled(self, exc_info: tuple[type[E], E, TracebackType]) -> None:
                """Fill an unfilled ExceptionInfo created with ``for_later()``."""
-    1:         assert self._excinfo is None, "ExceptionInfo was already filled"
-    1:         self._excinfo = exc_info
+    3:         assert self._excinfo is None, "ExceptionInfo was already filled"
+    3:         self._excinfo = exc_info
        
 >>>>>>     @property
 >>>>>>     def type(self) -> type[E]:
@@ -1572,12 +1572,12 @@
            # xxx let decorators etc specify a sane ordering
            # NOTE: this used to be done in _pytest.compat.getfslineno, initially added
            #       in 6ec13a2b9.  It ("place_as") appears to be something very custom.
-   63:     obj = get_real_func(obj)
-   63:     if hasattr(obj, "place_as"):
+   83:     obj = get_real_func(obj)
+   83:     if hasattr(obj, "place_as"):
 >>>>>>         obj = obj.place_as
        
-   63:     try:
-   63:         code = Code.from_function(obj)
+   83:     try:
+   83:         code = Code.from_function(obj)
 >>>>>>     except TypeError:
 >>>>>>         try:
 >>>>>>             fn = inspect.getsourcefile(obj) or inspect.getfile(obj)  # type: ignore[arg-type]
@@ -1593,7 +1593,7 @@
 >>>>>>                 pass
 >>>>>>         return fspath, lineno
        
-   63:     return code.path, code.firstlineno
+   83:     return code.path, code.firstlineno
        
        
 >>>>>> def _byte_offset_to_character_offset(str, offset):

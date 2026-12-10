@@ -1478,30 +1478,30 @@
            The value returned is a named tuple of type os.terminal_size.
            """
            # columns, lines are the working values
-    7:     try:
-    7:         columns = int(os.environ['COLUMNS'])
-    7:     except (KeyError, ValueError):
-    7:         columns = 0
+    8:     try:
+    8:         columns = int(os.environ['COLUMNS'])
+    8:     except (KeyError, ValueError):
+    8:         columns = 0
        
-    7:     try:
-    7:         lines = int(os.environ['LINES'])
-    7:     except (KeyError, ValueError):
-    7:         lines = 0
+    8:     try:
+    8:         lines = int(os.environ['LINES'])
+    8:     except (KeyError, ValueError):
+    8:         lines = 0
        
            # only query if necessary
-    7:     if columns <= 0 or lines <= 0:
-    7:         try:
-    7:             size = os.get_terminal_size(sys.__stdout__.fileno())
-    7:         except (AttributeError, ValueError, OSError):
+    8:     if columns <= 0 or lines <= 0:
+    8:         try:
+    8:             size = os.get_terminal_size(sys.__stdout__.fileno())
+    8:         except (AttributeError, ValueError, OSError):
                    # stdout is None, closed, detached, or not a terminal, or
                    # os.get_terminal_size() is unsupported
-    7:             size = os.terminal_size(fallback)
-    7:         if columns <= 0:
-    7:             columns = size.columns or fallback[0]
-    7:         if lines <= 0:
-    7:             lines = size.lines or fallback[1]
+    8:             size = os.terminal_size(fallback)
+    8:         if columns <= 0:
+    8:             columns = size.columns or fallback[0]
+    8:         if lines <= 0:
+    8:             lines = size.lines or fallback[1]
        
-    7:     return os.terminal_size((columns, lines))
+    8:     return os.terminal_size((columns, lines))
        
        
        # Check that a given file can be accessed with the correct mode.

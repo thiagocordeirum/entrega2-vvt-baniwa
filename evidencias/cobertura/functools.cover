@@ -102,10 +102,10 @@
        
 >>>>>> def _ge_from_lt(self, other):
            'Return a >= b.  Computed by @total_ordering from (not a < b).'
-   64:     op_result = type(self).__lt__(self, other)
-   64:     if op_result is NotImplemented:
+   74:     op_result = type(self).__lt__(self, other)
+   74:     if op_result is NotImplemented:
 >>>>>>         return op_result
-   64:     return not op_result
+   74:     return not op_result
        
 >>>>>> def _ge_from_le(self, other):
            'Return a >= b.  Computed by @total_ordering from (not a <= b) or (a == b).'
@@ -419,9 +419,9 @@
        # Helper functions
        
 >>>>>> def _unwrap_partial(func):
-  511:     while isinstance(func, partial):
+  625:     while isinstance(func, partial):
 >>>>>>         func = func.func
-  511:     return func
+  625:     return func
        
        ################################################################################
        ### LRU Cache function decorator
@@ -977,30 +977,30 @@
                    )
        
 >>>>>>     def __get__(self, instance, owner=None):
-   63:         if instance is None:
+   83:         if instance is None:
 >>>>>>             return self
-   63:         if self.attrname is None:
+   83:         if self.attrname is None:
 >>>>>>             raise TypeError(
 >>>>>>                 "Cannot use cached_property instance without calling __set_name__ on it.")
-   63:         try:
-   63:             cache = instance.__dict__
+   83:         try:
+   83:             cache = instance.__dict__
 >>>>>>         except AttributeError:  # not all objects have __dict__ (e.g. class defines slots)
 >>>>>>             msg = (
 >>>>>>                 f"No '__dict__' attribute on {type(instance).__name__!r} "
 >>>>>>                 f"instance to cache {self.attrname!r} property."
                    )
 >>>>>>             raise TypeError(msg) from None
-   63:         val = cache.get(self.attrname, _NOT_FOUND)
-   63:         if val is _NOT_FOUND:
-   63:             val = self.func(instance)
-   63:             try:
-   63:                 cache[self.attrname] = val
+   83:         val = cache.get(self.attrname, _NOT_FOUND)
+   83:         if val is _NOT_FOUND:
+   83:             val = self.func(instance)
+   83:             try:
+   83:                 cache[self.attrname] = val
 >>>>>>             except TypeError:
 >>>>>>                 msg = (
 >>>>>>                     f"The '__dict__' attribute on {type(instance).__name__!r} instance "
 >>>>>>                     f"does not support item assignment for caching {self.attrname!r} property."
                        )
 >>>>>>                 raise TypeError(msg) from None
-   63:         return val
+   83:         return val
        
 >>>>>>     __class_getitem__ = classmethod(GenericAlias)

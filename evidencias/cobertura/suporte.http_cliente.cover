@@ -37,32 +37,32 @@
        
     1:     def json(self):
                """Corpo desserializado; AssertionError se não for JSON válido."""
-   10:         try:
-   10:             return _json.loads(self.corpo)
-    1:         except ValueError as erro:
-    3:             raise AssertionError(
-    1:                 f"resposta de {self.url_final} nao e JSON valido: {erro}"
-    1:             ) from erro
+   15:         try:
+   15:             return _json.loads(self.corpo)
+    3:         except ValueError as erro:
+    9:             raise AssertionError(
+    3:                 f"resposta de {self.url_final} nao e JSON valido: {erro}"
+    3:             ) from erro
        
     1:     def cabecalho(self, nome):
                """Busca cabeçalho sem diferenciar maiúsculas de minúsculas."""
->>>>>>         alvo = nome.lower()
->>>>>>         for chave, valor in self.cabecalhos.items():
->>>>>>             if chave.lower() == alvo:
->>>>>>                 return valor
->>>>>>         return None
+    4:         alvo = nome.lower()
+    4:         for chave, valor in self.cabecalhos.items():
+    3:             if chave.lower() == alvo:
+    3:                 return valor
+    1:         return None
        
        
     1: def _com_requests(metodo, url, corpo_json, timeout):
->>>>>>     resposta = requests.request(
->>>>>>         metodo, url, json=corpo_json, timeout=timeout,
->>>>>>         headers={"Accept": "application/json, text/html"},
+   10:     resposta = requests.request(
+    5:         metodo, url, json=corpo_json, timeout=timeout,
+    5:         headers={"Accept": "application/json, text/html"},
            )
->>>>>>     return Resposta(
->>>>>>         status=resposta.status_code,
->>>>>>         corpo=resposta.text,
->>>>>>         cabecalhos=dict(resposta.headers),
->>>>>>         url_final=resposta.url,
+   10:     return Resposta(
+    5:         status=resposta.status_code,
+    5:         corpo=resposta.text,
+    5:         cabecalhos=dict(resposta.headers),
+    5:         url_final=resposta.url,
            )
        
        
@@ -92,14 +92,14 @@
        
     1: def requisitar(metodo, url, corpo_json=None, timeout=None):
            """Executa a requisição e devolve `Resposta`, sem levantar em 4xx/5xx."""
->>>>>>     timeout = timeout or config.TIMEOUT_HTTP
->>>>>>     executor = _com_requests if TEM_REQUESTS else _com_urllib
->>>>>>     return executor(metodo.upper(), url, corpo_json, timeout)
+    5:     timeout = timeout or config.TIMEOUT_HTTP
+    5:     executor = _com_requests if TEM_REQUESTS else _com_urllib
+    5:     return executor(metodo.upper(), url, corpo_json, timeout)
        
        
     1: def get(url, **kwargs):
->>>>>>     return requisitar("GET", url, **kwargs)
+    4:     return requisitar("GET", url, **kwargs)
        
        
     1: def post(url, corpo_json=None, **kwargs):
->>>>>>     return requisitar("POST", url, corpo_json=corpo_json, **kwargs)
+    1:     return requisitar("POST", url, corpo_json=corpo_json, **kwargs)

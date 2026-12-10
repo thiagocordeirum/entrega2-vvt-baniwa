@@ -60,7 +60,7 @@
        
     1: def exige_sessao(rota):
            """RF-09: toda rota sob /admin exige sessão autenticada, sem exceção."""
-   55:     return rota == PREFIXO_PAINEL or rota.startswith(PREFIXO_PAINEL + "/")
+   61:     return rota == PREFIXO_PAINEL or rota.startswith(PREFIXO_PAINEL + "/")
        
        
     1: def rotas_do_painel():
@@ -70,4 +70,4 @@
        
     1: def destino_esperado_sem_sessao(rota):
            """Onde um visitante sem sessão deveria terminar ao pedir `rota`."""
-    7:     return "/login" if exige_sessao(rota) else rota
+   10:     return "/login" if exige_sessao(rota) else rota

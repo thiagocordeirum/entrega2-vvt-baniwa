@@ -68,6 +68,17 @@
     3:     assert rotas.exige_sessao(rota) is False
        
        
+    2: @pytest.mark.parametrize("rota", ["/administrativo", "/admins", "/adminfoo/bar"])
+    2: def test_rota_que_apenas_comeca_com_admin_nao_pertence_ao_painel(rota):
+           """O prefixo precisa terminar em barra, ou /administrativo entraria.
+       
+           Lacuna encontrada por mutation testing: o mutante que trocava
+           `PREFIXO_PAINEL + "/"` por `PREFIXO_PAINEL` sobrevivia a' suite.
+           """
+    3:     assert rotas.exige_sessao(rota) is False
+    3:     assert rotas.destino_esperado_sem_sessao(rota) == rota
+       
+       
     1: def test_sem_sessao_toda_rota_do_painel_deve_levar_ao_login():
     7:     for rota in rotas.rotas_do_painel():
     6:         assert rotas.destino_esperado_sem_sessao(rota) == "/login"

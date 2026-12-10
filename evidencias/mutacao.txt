@@ -1,0 +1,18 @@
+MUTATION TESTING — modulos de suporte
+
+Suite avaliada: tests_unidade
+MORTO = a suite detectou a alteracao | VIVO = lacuna na suite
+
+MORTO  rotas: rota desconhecida passa a ser classificada como pública
+MORTO  rotas: /admin exato deixa de exigir sessão
+MORTO  rotas: prefixo do painel perde a barra, alargando o casamento
+MORTO  rotas: destino sem sessão é invertido
+MORTO  rotas: inventário do painel deixa de filtrar
+MORTO  validacao: campo deixa de ignorar espaços em branco
+MORTO  validacao: valor que não é texto passa a ser aceito como preenchido
+MORTO  validacao: e-mail deixa de ser aparado antes de validar
+MORTO  validacao: domínio de topo passa a aceitar uma única letra
+MORTO  validacao: a lista de problemas passa a registrar os campos válidos
+MORTO  validacao: formulário é dado por válido quando há problemas
+
+Score de mutantes mortos: 11/11 = 100%

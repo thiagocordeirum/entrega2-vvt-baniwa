@@ -2159,7 +2159,7 @@
            runtime we intentionally don't check anything (we want this
            to be as fast as possible).
            """
- 4179:     return val
+ 4567:     return val
        
        
 >>>>>> def assert_type(val, typ, /):

@@ -31,9 +31,9 @@
        
     1: def email_aceitavel(valor):
            """True se `valor` é um e-mail para o qual a equipe consegue responder."""
-   18:     if not isinstance(valor, str):
+   23:     if not isinstance(valor, str):
     1:         return False
-   17:     return _EMAIL.match(valor.strip()) is not None
+   22:     return _EMAIL.match(valor.strip()) is not None
        
        
     1: def campo_preenchido(valor):

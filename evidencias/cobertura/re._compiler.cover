@@ -36,16 +36,16 @@
        
 >>>>>> def _compile(code, pattern, flags):
            # internal: compile a (sub)pattern
-  159:     emit = code.append
-  159:     _len = len
-  159:     LITERAL_CODES = _LITERAL_CODES
-  159:     REPEATING_CODES = _REPEATING_CODES
-  159:     SUCCESS_CODES = _SUCCESS_CODES
-  159:     ASSERT_CODES = _ASSERT_CODES
-  159:     iscased = None
-  159:     tolower = None
-  159:     fixes = None
-  159:     if flags & SRE_FLAG_IGNORECASE and not flags & SRE_FLAG_LOCALE:
+  160:     emit = code.append
+  160:     _len = len
+  160:     LITERAL_CODES = _LITERAL_CODES
+  160:     REPEATING_CODES = _REPEATING_CODES
+  160:     SUCCESS_CODES = _SUCCESS_CODES
+  160:     ASSERT_CODES = _ASSERT_CODES
+  160:     iscased = None
+  160:     tolower = None
+  160:     fixes = None
+  160:     if flags & SRE_FLAG_IGNORECASE and not flags & SRE_FLAG_LOCALE:
    13:         if flags & SRE_FLAG_UNICODE:
    13:             iscased = _sre.unicode_iscased
    13:             tolower = _sre.unicode_tolower
@@ -53,11 +53,11 @@
                else:
 >>>>>>             iscased = _sre.ascii_iscased
 >>>>>>             tolower = _sre.ascii_tolower
-  500:     for op, av in pattern:
-  341:         if op in LITERAL_CODES:
-  163:             if not flags & SRE_FLAG_IGNORECASE:
-  153:                 emit(op)
-  153:                 emit(av)
+  511:     for op, av in pattern:
+  351:         if op in LITERAL_CODES:
+  173:             if not flags & SRE_FLAG_IGNORECASE:
+  163:                 emit(op)
+  163:                 emit(av)
    10:             elif flags & SRE_FLAG_LOCALE:
 >>>>>>                 emit(OP_LOCALE_IGNORE[op])
 >>>>>>                 emit(av)
@@ -413,21 +413,21 @@
            - if overlap[i] == k with 0 < k <= i, prefix[i-k+1:i+1] overlaps with
              prefix[0:k]
            """
-   15:     table = [0] * len(prefix)
-   75:     for i in range(1, len(prefix)):
-   60:         idx = table[i - 1]
-   61:         while prefix[i] != prefix[idx]:
-   56:             if idx == 0:
-   55:                 table[i] = 0
-   55:                 break
-    1:             idx = table[idx - 1]
+   16:     table = [0] * len(prefix)
+   85:     for i in range(1, len(prefix)):
+   69:         idx = table[i - 1]
+   71:         while prefix[i] != prefix[idx]:
+   65:             if idx == 0:
+   63:                 table[i] = 0
+   63:                 break
+    2:             idx = table[idx - 1]
                else:
-    5:             table[i] = idx + 1
-   15:     return table
+    6:             table[i] = idx + 1
+   16:     return table
        
 >>>>>> def _get_iscased(flags):
-   70:     if not flags & SRE_FLAG_IGNORECASE:
-   66:         return None
+   71:     if not flags & SRE_FLAG_IGNORECASE:
+   67:         return None
     4:     elif flags & SRE_FLAG_UNICODE:
     4:         return _sre.unicode_iscased
            else:
@@ -435,15 +435,15 @@
        
 >>>>>> def _get_literal_prefix(pattern, flags):
            # look for literal prefix
-   51:     prefix = []
-   51:     prefixappend = prefix.append
-   51:     prefix_skip = None
-   51:     iscased = _get_iscased(flags)
-  134:     for op, av in pattern.data:
-  124:         if op is LITERAL:
-   75:             if iscased and iscased(av):
+   52:     prefix = []
+   52:     prefixappend = prefix.append
+   52:     prefix_skip = None
+   52:     iscased = _get_iscased(flags)
+  145:     for op, av in pattern.data:
+  134:         if op is LITERAL:
+   85:             if iscased and iscased(av):
 >>>>>>                 break
-   75:             prefixappend(av)
+   85:             prefixappend(av)
    49:         elif op is SUBPATTERN:
    17:             group, add_flags, del_flags, p = av
    17:             flags1 = _combine_flags(flags, add_flags, del_flags)
@@ -461,7 +461,7 @@
                else:
    32:             break
            else:
-   10:         return prefix, prefix_skip, True
+   11:         return prefix, prefix_skip, True
    41:     return prefix, prefix_skip, False
        
 >>>>>> def _get_charset_prefix(pattern, flags):
@@ -512,78 +512,78 @@
            # internal: compile an info block.  in the current version,
            # this contains min/max pattern width, and an optional literal
            # prefix or a character map
-   38:     lo, hi = pattern.getwidth()
-   38:     if hi > MAXCODE:
+   39:     lo, hi = pattern.getwidth()
+   39:     if hi > MAXCODE:
    22:         hi = MAXCODE
-   38:     if lo == 0:
+   39:     if lo == 0:
     4:         code.extend([INFO, 4, 0, lo, hi])
     4:         return
            # look for a literal prefix
-   34:     prefix = []
-   34:     prefix_skip = 0
-   34:     charset = [] # not used
-   34:     if not (flags & SRE_FLAG_IGNORECASE and flags & SRE_FLAG_LOCALE):
+   35:     prefix = []
+   35:     prefix_skip = 0
+   35:     charset = [] # not used
+   35:     if not (flags & SRE_FLAG_IGNORECASE and flags & SRE_FLAG_LOCALE):
                # look for literal prefix
-   34:         prefix, prefix_skip, got_all = _get_literal_prefix(pattern, flags)
+   35:         prefix, prefix_skip, got_all = _get_literal_prefix(pattern, flags)
                # if no prefix, look for charset prefix
-   34:         if not prefix:
+   35:         if not prefix:
    19:             charset = _get_charset_prefix(pattern, flags)
        ##     if prefix:
        ##         print("*** PREFIX", prefix, prefix_skip)
        ##     if charset:
        ##         print("*** CHARSET", charset)
            # add an info block
-   34:     emit = code.append
-   34:     emit(INFO)
-   34:     skip = len(code); emit(0)
+   35:     emit = code.append
+   35:     emit(INFO)
+   35:     skip = len(code); emit(0)
            # literal flag
-   34:     mask = 0
-   34:     if prefix:
-   15:         mask = SRE_INFO_PREFIX
-   15:         if prefix_skip is None and got_all:
-    1:             mask = mask | SRE_INFO_LITERAL
+   35:     mask = 0
+   35:     if prefix:
+   16:         mask = SRE_INFO_PREFIX
+   16:         if prefix_skip is None and got_all:
+    2:             mask = mask | SRE_INFO_LITERAL
    19:     elif charset:
     7:         mask = mask | SRE_INFO_CHARSET
-   34:     emit(mask)
+   35:     emit(mask)
            # pattern length
-   34:     if lo < MAXCODE:
-   34:         emit(lo)
+   35:     if lo < MAXCODE:
+   35:         emit(lo)
            else:
 >>>>>>         emit(MAXCODE)
 >>>>>>         prefix = prefix[:MAXCODE]
-   34:     emit(hi)
+   35:     emit(hi)
            # add literal prefix
-   34:     if prefix:
-   15:         emit(len(prefix)) # length
-   15:         if prefix_skip is None:
-   14:             prefix_skip =  len(prefix)
-   15:         emit(prefix_skip) # skip
-   15:         code.extend(prefix)
+   35:     if prefix:
+   16:         emit(len(prefix)) # length
+   16:         if prefix_skip is None:
+   15:             prefix_skip =  len(prefix)
+   16:         emit(prefix_skip) # skip
+   16:         code.extend(prefix)
                # generate overlap table
-   15:         code.extend(_generate_overlap_table(prefix))
+   16:         code.extend(_generate_overlap_table(prefix))
    19:     elif charset:
     7:         charset, hascased = _optimize_charset(charset)
     7:         assert not hascased
     7:         _compile_charset(charset, flags, code)
-   34:     code[skip] = len(code) - skip
+   35:     code[skip] = len(code) - skip
        
 >>>>>> def isstring(obj):
-   76:     return isinstance(obj, (str, bytes))
+   78:     return isinstance(obj, (str, bytes))
        
 >>>>>> def _code(p, flags):
        
-   38:     flags = p.state.flags | flags
-   38:     code = []
+   39:     flags = p.state.flags | flags
+   39:     code = []
        
            # compile info block
-   38:     _compile_info(code, p, flags)
+   39:     _compile_info(code, p, flags)
        
            # compile the pattern
-   38:     _compile(code, p.data, flags)
+   39:     _compile(code, p.data, flags)
        
-   38:     code.append(SUCCESS)
+   39:     code.append(SUCCESS)
        
-   38:     return code
+   39:     return code
        
 >>>>>> def _hex_code(code):
 >>>>>>     return '[%s]' % ', '.join('%#0*x' % (_sre.CODESIZE*2+2, x) for x in code)
@@ -740,26 +740,26 @@
 >>>>>> def compile(p, flags=0):
            # internal: convert pattern list to internal format
        
-   38:     if isstring(p):
-   38:         pattern = p
-   38:         p = _parser.parse(p, flags)
+   39:     if isstring(p):
+   39:         pattern = p
+   39:         p = _parser.parse(p, flags)
            else:
 >>>>>>         pattern = None
        
-   38:     code = _code(p, flags)
+   39:     code = _code(p, flags)
        
-   38:     if flags & SRE_FLAG_DEBUG:
+   39:     if flags & SRE_FLAG_DEBUG:
 >>>>>>         print()
 >>>>>>         dis(code)
        
            # map in either direction
-   38:     groupindex = p.state.groupdict
-   38:     indexgroup = [None] * p.state.groups
-   38:     for k, i in groupindex.items():
+   39:     groupindex = p.state.groupdict
+   39:     indexgroup = [None] * p.state.groups
+   39:     for k, i in groupindex.items():
 >>>>>>         indexgroup[i] = k
        
-   76:     return _sre.compile(
-   38:         pattern, flags | p.state.flags, code,
-   38:         p.state.groups-1,
-   38:         groupindex, tuple(indexgroup)
+   78:     return _sre.compile(
+   39:         pattern, flags | p.state.flags, code,
+   39:         p.state.groups-1,
+   39:         groupindex, tuple(indexgroup)
                )

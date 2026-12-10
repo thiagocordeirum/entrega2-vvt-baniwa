@@ -1,5 +1,7 @@
 # Testes funcionais automatizados — Portal Baja UEA
 
+[![testes](https://github.com/thiagocordeirum/entrega2-vvt-baniwa/actions/workflows/testes.yml/badge.svg)](https://github.com/thiagocordeirum/entrega2-vvt-baniwa/actions/workflows/testes.yml)
+
 **Equipe Baniwa** · Entrega Única (2+3) · Tópicos Especiais em Computação II —
 Verificação, Validação e Testes (ESTCMP069) · Turma ECP08_T01 · 2026/02
 Professor: Jonathas Silva dos Santos
@@ -126,7 +128,7 @@ Em **[`evidencias/`](evidencias/)**:
 
 | Arquivo | O que é |
 |---|---|
-| `resultado-junit.xml` | relatório JUnit XML da execução completa — 111 testes, 0 falhas, 0 erros |
+| `resultado-junit.xml` | relatório JUnit XML da execução completa — 131 testes, 0 falhas, 0 erros |
 | `execucao-completa.log` | log detalhado, teste a teste, com o resultado de cada um |
 | `cobertura.txt` | relatório de cobertura dos módulos de suporte |
 | `cobertura/` | arquivos de cobertura linha a linha, por módulo |
@@ -159,11 +161,12 @@ Itens extras entregues, com a evidência de cada um:
 
 | Item extra | Onde está | Evidência |
 |---|---|---|
-| **Testes de unidade** | `tests_unidade/` | 63 testes cobrindo **3 módulos**: `suporte/rotas.py` (27), `suporte/validacao.py` (25), `suporte/firebase.py` (11) |
+| **Testes de unidade** | `tests_unidade/` | 83 testes cobrindo **4 módulos**: `suporte/rotas.py`, `suporte/validacao.py`, `suporte/firebase.py` e `suporte/http_cliente.py` |
 | **TDD** | histórico de commits | ciclo red-green-refactor completo em **2 funcionalidades** — ver abaixo |
-| **Cobertura de código** | [`evidencias/cobertura.txt`](evidencias/cobertura.txt) | **75%** de comandos em `suporte/` — acima da meta de 70%. Os três módulos alvo da suíte de unidade (`rotas.py`, `validacao.py`, `firebase.py`) estão em **100%**. Medido com o módulo `trace` da biblioteca padrão; o CI repete a medição com `coverage.py` e falha abaixo de 70% (`--cov-fail-under=70`) |
+| **Cobertura de código** | [`evidencias/cobertura.txt`](evidencias/cobertura.txt) | **87%** de comandos em `suporte/` — acima da meta de 70%. `rotas.py`, `validacao.py` e `firebase.py` em **100%**. Medido com o módulo `trace` da biblioteca padrão; o CI repete com `coverage.py` e falha abaixo de 70% |
 | **Mocks ou stubs** | `tests_unidade/test_firebase_com_mock.py` | a **rede** (Identity Toolkit e Firestore) é isolada com `unittest.mock.patch`; 11 testes rodam sem conexão e exercitam caminhos caros de provocar, como um 503 do provedor |
-| **Pipeline de CI/CD** | `.github/workflows/testes.yml` | dois jobs (unidade+API, interface) a cada push e pull request, com cobertura obrigatória e publicação dos relatórios como artefato |
+| **Pipeline de CI/CD** | [`.github/workflows/testes.yml`](.github/workflows/testes.yml) | dois jobs (unidade+API, interface) a cada push e pull request, com cobertura obrigatória e publicação dos relatórios como artefato. **Badge de status no topo deste README** |
+| **Mutation testing** | [`evidencias/mutacao.txt`](evidencias/mutacao.txt), ferramenta em [`tools/mutacao.py`](tools/mutacao.py) | **11 de 11 mutantes mortos (100%)**. A primeira execução matou 8 de 11; os 3 sobreviventes apontaram lacunas reais, que foram fechadas com novos testes — ver abaixo |
 | **Relatório de qualidade** | [`RELATORIO_QUALIDADE.md`](RELATORIO_QUALIDADE.md) | métricas consolidadas, os 9 defeitos com status, o relatório completo do **DEF-009** (novo) e análise crítica |
 
 ### Evidência de TDD
@@ -178,6 +181,29 @@ Duas funcionalidades construídas com o ciclo completo, verificável em
 
 Cada commit RED foi feito com os testes falhando de verdade (`ImportError`: o
 módulo ainda não existia); a mensagem registra a falha observada.
+
+### Mutation testing: o que ele encontrou
+
+Cobertura diz quais linhas executaram; mutação diz se a suíte **percebe** quando
+elas mudam de comportamento. A ferramenta (`tools/mutacao.py`) aplica onze
+alterações pequenas e plausíveis aos módulos de suporte, uma de cada vez, numa
+cópia temporária do projeto, e roda a suíte de unidade contra cada uma.
+
+A primeira execução matou **8 de 11**. Os três sobreviventes eram lacunas reais:
+
+| Mutante que sobreviveu | Lacuna que ele expôs | Teste acrescentado |
+|---|---|---|
+| prefixo do painel perde a barra final | nenhum teste usava rota como `/administrativo`, que começa com `/admin` sem pertencer ao painel | `test_rota_que_apenas_comeca_com_admin_nao_pertence_ao_painel` |
+| e-mail deixa de ser aparado antes de validar | nenhum teste usava endereço válido com espaço nas bordas | `test_aceita_email_valido_com_espaco_nas_bordas` |
+| domínio de topo passa a aceitar uma letra só | nenhum teste usava `a@b.c` | caso acrescentado à parametrização de classes inválidas |
+
+Depois de fechadas as três lacunas: **11 de 11 mortos (100%)**, com a suíte de
+unidade passando de 63 para 83 testes. O ganho não foi o número — foi
+descobrir que três comportamentos que eu achava verificados não estavam.
+
+```bash
+python tools/mutacao.py --relatorio evidencias/mutacao.txt
+```
 
 ### Resultado que mais importa
 
