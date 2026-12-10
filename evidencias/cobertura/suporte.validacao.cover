@@ -1,0 +1,60 @@
+    1: """Regras de validação do formulário de contato (RF-07).
+       
+       Oráculo executável: estas funções dizem o que o formulário de contato
+       *deveria* aceitar, segundo o requisito RF-07 da Entrega 1. O sistema sob teste
+       diverge delas em dois pontos já reportados:
+       
+       * DEF-004 — o sistema aceita ``teste@teste`` (domínio sem domínio de topo),
+         porque se apoia apenas na validação nativa de ``type="email"``, que por
+         especificação do HTML não exige ponto no domínio;
+       * DEF-005 — o sistema aceita campos preenchidos só com espaços, porque o
+         atributo ``required`` considera preenchido qualquer texto não vazio.
+       
+       A suíte de UI compara o comportamento observado com o veredito destas funções.
+       """
+       
+    1: import re
+       
+       #: Exige parte local, um único @, domínio e domínio de topo com 2+ letras.
+       #: Deliberadamente mais restrito que a validação nativa do navegador — é essa
+       #: diferença que o DEF-004 descreve.
+    2: _EMAIL = re.compile(
+    1:     r"^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+"
+           r"@"
+           r"[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?"
+           r"(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*"
+           r"\.[A-Za-z]{2,}$"
+       )
+       
+    1: CAMPOS_OBRIGATORIOS = ("nome", "email", "assunto", "mensagem")
+       
+       
+    1: def email_aceitavel(valor):
+           """True se `valor` é um e-mail para o qual a equipe consegue responder."""
+   18:     if not isinstance(valor, str):
+    1:         return False
+   17:     return _EMAIL.match(valor.strip()) is not None
+       
+       
+    1: def campo_preenchido(valor):
+           """True se `valor` tem conteúdo útil — espaços em branco não contam."""
+   28:     if not isinstance(valor, str):
+    1:         return False
+   27:     return valor.strip() != ""
+       
+       
+    1: def problemas_do_formulario(nome, email, assunto, mensagem):
+           """Lista os campos que reprovam, na ordem de CAMPOS_OBRIGATORIOS."""
+    7:     valores = {"nome": nome, "email": email, "assunto": assunto, "mensagem": mensagem}
+    7:     problemas = []
+   35:     for campo in CAMPOS_OBRIGATORIOS:
+   28:         valor = valores[campo]
+   49:         valido = email_aceitavel(valor) if campo == "email" else campo_preenchido(valor)
+   28:         if not valido:
+    6:             problemas.append(campo)
+    7:     return problemas
+       
+       
+    1: def formulario_contato_valido(nome, email, assunto, mensagem):
+           """True se o formulário inteiro pode ser enviado, segundo o RF-07."""
+    5:     return problemas_do_formulario(nome, email, assunto, mensagem) == []

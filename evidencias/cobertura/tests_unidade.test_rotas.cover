@@ -1,0 +1,88 @@
+    1: """Testes de unidade do mapa de rotas (suporte/rotas.py).
+       
+       O módulo sob teste codifica o requisito RF-09 da Entrega 1: as rotas sob
+       /admin só podem ser alcançadas por usuário autenticado, e as telas de gestão
+       só por papéis autorizados. A suíte de UI usa este mapa para parametrizar os
+       testes de controle de acesso, de modo que a regra fique escrita num lugar só.
+       
+       Oráculo: Tabela 1 e requisito RF-09 do relatório da Entrega 1.
+       """
+       
+    1: import pytest
+       
+    1: from suporte import rotas
+       
+    1: pytestmark = pytest.mark.unidade
+       
+       
+       # --- classificação das rotas (RF-09) ----------------------------------------
+       
+    3: @pytest.mark.parametrize(
+    1:     "rota",
+    1:     ["/", "/equipe", "/subsistemas", "/historico", "/processo-seletivo", "/contato", "/login"],
+       )
+    2: def test_rotas_do_site_institucional_sao_publicas(rota):
+    7:     assert rotas.classificar(rota) == rotas.PUBLICA
+       
+       
+    3: @pytest.mark.parametrize(
+    1:     "rota",
+    1:     ["/admin", "/admin/horarios-equipe", "/admin/processo-seletivo"],
+       )
+    2: def test_telas_de_gestao_sao_protegidas_por_papel(rota):
+    3:     assert rotas.classificar(rota) == rotas.PROTEGIDA_POR_PAPEL
+       
+       
+    3: @pytest.mark.parametrize(
+    1:     "rota",
+    1:     ["/admin/eventos", "/admin/perfil", "/admin/meus-horarios"],
+       )
+    2: def test_telas_operacionais_do_membro_sao_identificadas(rota):
+    3:     assert rotas.classificar(rota) == rotas.OPERACIONAL
+       
+       
+    1: def test_rota_fora_do_mapa_e_inexistente():
+    1:     assert rotas.classificar("/pagina-que-nao-existe") == rotas.INEXISTENTE
+       
+       
+       # --- regra de acesso (RF-09) ------------------------------------------------
+       
+    3: @pytest.mark.parametrize(
+    1:     "rota",
+    1:     [
+               "/admin",
+               "/admin/horarios-equipe",
+               "/admin/processo-seletivo",
+               "/admin/eventos",
+               "/admin/perfil",
+               "/admin/meus-horarios",
+           ],
+       )
+    2: def test_toda_rota_do_painel_exige_sessao(rota):
+           """RF-09: sem exceção — é justamente a exceção que o DEF-001 denuncia."""
+    6:     assert rotas.exige_sessao(rota) is True
+       
+       
+    2: @pytest.mark.parametrize("rota", ["/", "/contato", "/login"])
+    2: def test_rota_publica_nao_exige_sessao(rota):
+    3:     assert rotas.exige_sessao(rota) is False
+       
+       
+    1: def test_sem_sessao_toda_rota_do_painel_deve_levar_ao_login():
+    7:     for rota in rotas.rotas_do_painel():
+    6:         assert rotas.destino_esperado_sem_sessao(rota) == "/login"
+       
+       
+    1: def test_sem_sessao_rota_publica_permanece_nela_mesma():
+    1:     assert rotas.destino_esperado_sem_sessao("/contato") == "/contato"
+       
+       
+       # --- inventário usado pela suíte de UI --------------------------------------
+       
+    1: def test_painel_tem_as_seis_rotas_mapeadas_na_entrega_1():
+    1:     assert len(rotas.rotas_do_painel()) == 6
+       
+       
+    1: def test_rotas_do_painel_nao_repete_entradas():
+    1:     painel = rotas.rotas_do_painel()
+    1:     assert len(painel) == len(set(painel))

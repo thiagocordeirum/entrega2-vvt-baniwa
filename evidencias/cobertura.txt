@@ -1,0 +1,33 @@
+RELATÓRIO DE COBERTURA DE CÓDIGO — módulos de suporte
+
+Ferramenta: módulo `trace` da biblioteca padrão do Python 3.12
+Suíte executada: tests_unidade (63 testes, sem rede)
+Reprodução com coverage.py:
+    pytest tests_unidade --cov=suporte --cov-branch --cov-report=term-missing
+
+Módulo                Linhas  Não exec.  Cobertura   Linhas descobertas
+----------------------------------------------------------------------------------------
+config.py                 14          1        92%   38
+firebase.py               27          0       100%   -
+http_cliente.py           68         37        45%   23, 49, 50, 51, 52, 53, 57, 58, 59, 61
+rotas.py                  21          0       100%   -
+validacao.py              24          0       100%   -
+----------------------------------------------------------------------------------------
+TOTAL                    154         38        75%
+
+Meta do item extra do enunciado: 70%.  Resultado medido: 75%.
+
+Leitura do resultado
+--------------------
+Os tres modulos que a suite de unidade tem por alvo estao em 100%:
+rotas.py, validacao.py e firebase.py.
+
+http_cliente.py fica em 45% porque nao e' alvo dos testes de unidade: ele
+e' exercitado pela suite de API (tests_api/), que usa rede de verdade. As
+linhas descobertas sao o ramo `requests` -- neste ambiente a biblioteca nao
+esta instalada e o cliente cai no ramo `urllib`, entao metade do modulo nao
+executa. Num ambiente com requirements.txt instalado, o ramo coberto e' o
+outro.
+
+config.py tem uma linha descoberta: o ramo da funcao url() para caminho
+diferente de "/", usado so' pela suite de API.

@@ -1,0 +1,62 @@
+    1: """Cliente fino do back-end Firebase do portal Baja UEA.
+       
+       É a dependência externa da suíte: Identity Toolkit (autenticação) e Firestore
+       (dados). Está isolada neste módulo por dois motivos — os testes de API a
+       exercitam de verdade, e os testes de unidade a substituem por um dublê
+       (tests_unidade/test_firebase_com_mock.py), demonstrando o isolamento pedido
+       no item extra "Mocks ou stubs".
+       """
+       
+    1: from suporte import config, http_cliente
+       
+       #: Códigos que o Identity Toolkit devolve para credencial que não confere.
+       #: São testados como conjunto, e não um a um, porque o Google já trocou
+       #: EMAIL_NOT_FOUND/INVALID_PASSWORD por INVALID_LOGIN_CREDENTIALS uma vez;
+       #: fixar uma única string tornaria o teste frágil a uma mudança do provedor.
+    1: ERROS_DE_CREDENCIAL = {
+           "INVALID_LOGIN_CREDENTIALS",
+           "INVALID_PASSWORD",
+           "EMAIL_NOT_FOUND",
+           "INVALID_EMAIL",
+       }
+       
+       
+    1: def url_autenticacao(operacao="accounts:signInWithPassword"):
+    3:     return f"{config.IDENTITY_TOOLKIT}/{operacao}?key={config.FIREBASE_API_KEY}"
+       
+       
+    1: def url_colecao(colecao):
+    1:     base = config.FIRESTORE
+    1:     projeto = config.FIREBASE_PROJECT_ID
+    1:     return f"{base}/projects/{projeto}/databases/(default)/documents/{colecao}"
+       
+       
+    1: def autenticar(email, senha):
+           """Tenta autenticar. Devolve a `Resposta` crua, inclusive em 4xx."""
+    6:     return http_cliente.post(
+    3:         url_autenticacao(),
+    3:         {"email": email, "password": senha, "returnSecureToken": True},
+           )
+       
+       
+    1: def ler_colecao(colecao):
+           """Lê uma coleção do Firestore sem token. Devolve a `Resposta` crua."""
+    1:     return http_cliente.get(url_colecao(colecao))
+       
+       
+    1: def codigo_de_erro(resposta):
+           """Extrai `error.message` de uma resposta de erro do Firebase."""
+    8:     corpo = resposta.json()
+    7:     erro = corpo.get("error")
+    7:     if not isinstance(erro, dict):
+    3:         return None
+    4:     return erro.get("message")
+       
+       
+    1: def status_do_erro(resposta):
+           """Extrai `error.status` (ex.: PERMISSION_DENIED) quando existir."""
+    2:     corpo = resposta.json()
+    2:     erro = corpo.get("error")
+    2:     if not isinstance(erro, dict):
+    1:         return None
+    1:     return erro.get("status")

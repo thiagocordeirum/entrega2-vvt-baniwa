@@ -118,8 +118,10 @@ Em **[`evidencias/`](evidencias/)**:
 
 | Arquivo | O que é |
 |---|---|
-| `resultado-junit.xml` | relatório JUnit XML da execução completa |
+| `resultado-junit.xml` | relatório JUnit XML da execução completa — 111 testes, 0 falhas, 0 erros |
 | `execucao-completa.log` | log detalhado, teste a teste, com o resultado de cada um |
+| `cobertura.txt` | relatório de cobertura dos módulos de suporte |
+| `cobertura/` | arquivos de cobertura linha a linha, por módulo |
 
 ---
 
@@ -151,7 +153,7 @@ Itens extras entregues, com a evidência de cada um:
 |---|---|---|
 | **Testes de unidade** | `tests_unidade/` | 63 testes cobrindo **3 módulos**: `suporte/rotas.py` (27), `suporte/validacao.py` (25), `suporte/firebase.py` (11) |
 | **TDD** | histórico de commits | ciclo red-green-refactor completo em **2 funcionalidades** — ver abaixo |
-| **Cobertura de código** | `pytest tests_unidade --cov=suporte --cov-branch --cov-report=term-missing` | meta de 70% imposta no CI por `--cov-fail-under=70` |
+| **Cobertura de código** | [`evidencias/cobertura.txt`](evidencias/cobertura.txt) | **75%** de comandos em `suporte/` — acima da meta de 70%. Os três módulos alvo da suíte de unidade (`rotas.py`, `validacao.py`, `firebase.py`) estão em **100%**. Medido com o módulo `trace` da biblioteca padrão; o CI repete a medição com `coverage.py` e falha abaixo de 70% (`--cov-fail-under=70`) |
 | **Mocks ou stubs** | `tests_unidade/test_firebase_com_mock.py` | a **rede** (Identity Toolkit e Firestore) é isolada com `unittest.mock.patch`; 11 testes rodam sem conexão e exercitam caminhos caros de provocar, como um 503 do provedor |
 | **Pipeline de CI/CD** | `.github/workflows/testes.yml` | dois jobs (unidade+API, interface) a cada push e pull request, com cobertura obrigatória e publicação dos relatórios como artefato |
 | **Relatório de qualidade** | [`RELATORIO_QUALIDADE.md`](RELATORIO_QUALIDADE.md) | métricas consolidadas, os 9 defeitos com status, o relatório completo do **DEF-009** (novo) e análise crítica |
