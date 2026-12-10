@@ -4,3 +4,14 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.lof
+relatorio/*.lot
+relatorio/*.fls
+relatorio/*.fdb_latexmk
+relatorio/relatorio.pdf

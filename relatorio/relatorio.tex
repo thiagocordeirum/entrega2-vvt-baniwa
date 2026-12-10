@@ -1,0 +1,953 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+% =============================================================================
+%  Entrega Única (2+3) — Testes Funcionais Automatizados
+%  Sistema sob teste: portal da Equipe Baja UEA (bajauea.vercel.app)
+%
+%  Requer: relatorio.sty e a pasta figuras/ na mesma pasta.
+%  Compile com:  ./compilar.sh   (ou latexmk -pdf relatorio.tex)
+% =============================================================================
+\documentclass[a4paper,12pt]{article}
+\usepackage[codigo,tikz]{relatorio}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+% ── Campo adicional: nome da equipe ──────────────────────────────────────────
+% O professor determinou que os artefatos de entrega levem o nome da equipe.
+% relatorio.sty nao preve esse campo, entao ele e' definido aqui, sem alterar o
+% template: \fazcapa e \fazfolhaderosto sao redefinidos apenas para acrescentar
+% uma linha.
+\makeatletter
+\def\rel@equipe{}
+\newcommand{\equipe}[1]{\gdef\rel@equipe{#1}}
+
+\renewcommand{\fazcapa}{%
+  \begin{titlepage}
+    \begin{center}
+      {\bfseries\large\rel@instituicao}\\[3pt]
+      {\large\rel@escola}\\[3pt]
+      {\large\rel@curso}
+      \vspace{5cm}
+
+      {\bfseries\LARGE\rel@titulo}
+      \vspace{\fill}
+
+      \ifx\rel@equipe\@empty\else{\bfseries Equipe \rel@equipe}\\[10pt]\fi
+      \rel@autoreslinhas
+      \vspace{1.5cm}
+
+      \rel@disciplina
+      \vspace{\fill}
+
+      \rel@local\\
+      \rel@data
+    \end{center}
+  \end{titlepage}%
+}
+
+\renewcommand{\fazfolhaderosto}{%
+  \begin{titlepage}
+    \begin{center}
+      {\bfseries\large\rel@instituicao}\\[3pt]
+      {\large\rel@escola}\\[3pt]
+      {\large\rel@curso}
+      \vspace{5cm}
+
+      {\bfseries\LARGE\rel@titulo}
+    \end{center}
+    \vspace{2.5cm}
+
+    \begin{flushright}
+      \begin{minipage}{0.55\textwidth}
+        \setstretch{1.15}\small
+        \rel@descricao
+        \vspace{12pt}
+
+        \ifx\rel@equipe\@empty\else\textbf{Equipe:} \rel@equipe\par\fi
+        \textbf{Aluno(s):} \rel@autoresinline\par
+        \ifx\rel@disciplina\@empty\else\textbf{Disciplina:} \rel@disciplina\par\fi
+        \ifx\rel@professor\@empty\else\textbf{Professor(a):} \rel@professor\par\fi
+      \end{minipage}
+    \end{flushright}
+    \vspace{\fill}
+
+    \begin{center}
+      \rel@local\\
+      \rel@data
+    \end{center}
+  \end{titlepage}%
+}
+\makeatother
+
+% ── DADOS DO RELATÓRIO ───────────────────────────────────────────────────────
+\disciplina{Tópicos Especiais II}
+\professor{Jonathas Silva dos Santos}
+\equipe{Baniwa}
+
+\titulo{Testes Funcionais Automatizados\\[10pt] do Portal da Equipe Baja UEA}
+\cabecalho{Equipe Baniwa --- Entrega Única: Testes Funcionais Automatizados}
+
+\autor{Cristiano Peniche Ceccon}
+\autor{João Victor Mattos Lopes}
+\autor{Thiago Cordeiro de Melo}
+
+\data{9 de dezembro de 2026}
+
+\descricao{%
+  Relatório técnico da Entrega Única (2+3) da equipe \textbf{Baniwa},
+  apresentando a construção de uma suíte de testes funcionais automatizados
+  sobre o portal da Equipe Baja UEA --- três fluxos críticos de interface em
+  Selenium e sete operações de API em pytest ---, a rastreabilidade com os
+  casos manuais da Entrega 1, os resultados de execução e o relato de um
+  defeito crítico de exposição de dados pessoais descoberto pela automação.}
+
+\AtBeginDocument{%
+  \hypersetup{pdftitle={Testes Funcionais Automatizados do Portal da Equipe Baja UEA}}%
+}
+
+% ── Cores e estilos ──────────────────────────────────────────────────────────
+\definecolor{fichabg}{RGB}{236,238,241}
+\definecolor{stpass}{RGB}{15,106,75}
+\definecolor{stfail}{RGB}{168,42,32}
+\definecolor{stskip}{RGB}{78,90,102}
+\definecolor{bajaamarelo}{RGB}{241,209,6}
+\definecolor{cinzaclaro}{RGB}{200,204,210}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\stPassou}{\textcolor{stpass}{\textbf{Passou}}}
+\newcommand{\stXfail}{\textcolor{stfail}{\textbf{xfail}}}
+
+\newlist{passos}{enumerate}{1}
+\setlist[passos]{label=\arabic*., nosep, leftmargin=1.4em, topsep=0pt}
+
+% Ficha de defeito, no mesmo formato da Entrega 1
+\newcommand{\defeitocampo}[2]{#1 & #2 \\}
+
+\lstdefinelanguage{PythonTeste}{
+  language=Python,
+  morekeywords={assert,pytest,def,class,with,import,from,return,yield,not,in,is,None,True,False},
+}
+\lstdefinestyle{codigo}{
+  language=PythonTeste,
+  literate={},
+  columns=fixed,
+  keepspaces=true,
+  numbers=none,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{codeframe}{$\hookrightarrow$}\space},
+  aboveskip=8pt,
+  belowskip=10pt,
+}
+\lstdefinestyle{terminal}{
+  language=,
+  literate={},
+  columns=fixed,
+  keepspaces=true,
+  numbers=none,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  backgroundcolor=\color{black!3},
+  aboveskip=8pt,
+  belowskip=10pt,
+}
+
+% =============================================================================
+\begin{document}
+
+\iniciarPreTextual
+\fazcapa
+\fazfolhaderosto
+
+\begin{resumo}
+  Este trabalho apresenta a construção de uma suíte de testes funcionais
+  automatizados sobre o portal da Equipe Baja UEA, o mesmo sistema analisado
+  manualmente na Entrega 1. A suíte reúne 111 testes em três níveis: trinta de
+  interface, conduzidos pelo Selenium sobre três fluxos críticos --- autenticação,
+  controle de acesso à área restrita e captação de patrocínio ---; dezoito de
+  API, cobrindo sete operações da origem HTTP, do serviço de autenticação e do
+  banco de dados, com cenário de erro em seis delas; e sessenta e três de
+  unidade sobre os módulos de apoio, com a dependência de rede isolada por
+  dublês. Cada teste automatizado foi rastreado ao caso manual que implementa.
+  A execução completa levou dois minutos e trinta e sete segundos, sem falhas
+  nem erros, com seis testes marcados como falha esperada para documentar
+  defeitos ainda abertos. O resultado mais relevante não estava previsto: a
+  suíte de API revelou que uma das coleções do banco de dados permite leitura
+  sem autenticação e expõe nome, endereço de correio eletrônico e data de
+  nascimento dos trinta e seis membros da equipe. O defeito, registrado como
+  DEF-009, contradiz a conclusão da Entrega 1 de que a camada de dados estava
+  protegida --- conclusão que se apoiava em observação feita através do
+  navegador, incapaz de alcançar coleções que a interface não consulta.
+  \palavraschave{teste funcional; automação de testes; Selenium; teste de API;
+  rastreabilidade; exposição de dados; integração contínua}
+\end{resumo}
+
+\sumario
+\clearpage\listoffigures\clearpage
+\clearpage\listoftables\clearpage
+
+\iniciarTextual
+
+% =============================================================================
+\section{Objetivos}
+\label{sec:objetivos}
+
+Este trabalho tem por objetivo geral construir e executar uma suíte de testes
+funcionais automatizados sobre um sistema web real, transformando em código os
+casos de teste que a Entrega 1 havia projetado e executado à mão. Como
+objetivos específicos, foram estabelecidos:
+
+\begin{enumerate}
+  \item automatizar pelo menos três fluxos críticos da interface, com uma
+        ferramenta de condução de navegador;
+  \item automatizar pelo menos cinco operações da interface de programação do
+        sistema, verificando código de estado, corpo da resposta e ao menos um
+        cenário de erro;
+  \item rastrear cada teste automatizado ao caso de teste manual que ele
+        implementa, ou ao requisito quando o caso for novo;
+  \item documentar a instalação e a execução de modo que a suíte rode sem
+        passos manuais escondidos;
+  \item produzir evidência de execução gerada pela própria ferramenta; e
+  \item avaliar criticamente o que a automação acrescentou em relação ao teste
+        manual da entrega anterior.
+\end{enumerate}
+
+O documento está organizado da seguinte forma. A Seção~\ref{sec:teoria} reúne a
+fundamentação teórica. A Seção~\ref{sec:sistema} descreve o sistema sob teste e
+o escopo. A Seção~\ref{sec:metodologia} apresenta a arquitetura da suíte. As
+Seções~\ref{sec:ui},~\ref{sec:api} e~\ref{sec:unidade} detalham, respectivamente,
+as suítes de interface, de API e de unidade. A Seção~\ref{sec:rastreabilidade}
+traz a matriz de rastreabilidade e a Seção~\ref{sec:resultados} os resultados
+de execução. A Seção~\ref{sec:def009} relata o defeito descoberto pela
+automação. A Seção~\ref{sec:analise} discute os resultados e a
+Seção~\ref{sec:conclusao} encerra o trabalho.
+
+% =============================================================================
+\section{Fundamentação Teórica}
+\label{sec:teoria}
+
+\subsection{A pirâmide de testes e o custo de cada nível}
+\label{sec:teoria-piramide}
+
+A pirâmide de testes (COHN, 2009) organiza uma suíte em camadas: muitos testes
+de unidade na base, menos testes de integração e de serviço no meio, e poucos
+testes de interface no topo. A forma da pirâmide decorre do custo. Um teste de
+unidade roda em milissegundos, não depende de rede e falha apontando uma
+função; um teste de interface precisa subir um navegador, esperar a página
+montar e, quando falha, não diz em qual camada está o defeito.
+
+Esta suíte reproduz a proporção: sessenta e três testes de unidade executam em
+dois décimos de segundo, dezoito testes de API em nove segundos e trinta testes
+de interface em dois minutos e meio. A relação de custo entre o topo e a base é
+de aproximadamente oitocentas vezes por teste.
+
+A consequência prática --- e o argumento central deste relatório --- é que a
+escolha do nível não é só uma questão de velocidade. Cada nível alcança uma
+superfície diferente, e a Seção~\ref{sec:def009} mostra um defeito que o nível
+de interface não tinha como encontrar.
+
+\subsection{Teste de interface e o problema da fragilidade}
+\label{sec:teoria-ui}
+
+Testes conduzidos por navegador são notoriamente frágeis: quebram por mudanças
+que não alteram o comportamento do sistema. As três causas mais comuns são o
+acoplamento a seletores instáveis, a sincronização por espera fixa e a
+dependência de estado deixado por outro teste (MESZAROS, 2007).
+
+O padrão \textbf{Page Object} (FOWLER, 2013) responde à primeira: a página é
+representada por uma classe que concentra os seletores e expõe ações de
+negócio, de modo que uma mudança no HTML se resolva em um arquivo. Contra a
+segunda, substitui-se a espera fixa por \textbf{espera explícita}, que aguarda
+uma condição e prossegue assim que ela se cumpre. Contra a terceira,
+isola-se o estado: aqui, um navegador novo por teste.
+
+\subsection{Teste de API}
+\label{sec:teoria-api}
+
+No nível de serviço, o teste exercita a interface de programação diretamente,
+sem navegador. Verifica-se o \textbf{contrato}: código de estado, estrutura e
+conteúdo do corpo, cabeçalhos relevantes e comportamento diante de entrada
+inválida. É nesse nível que se verificam propriedades que a interface apenas
+reflete --- autorização, por exemplo, que é decidida no servidor.
+
+\subsection{Oráculo e o perigo da suíte verde}
+\label{sec:teoria-oraculo}
+
+O \textbf{oráculo} é o mecanismo que decide se o resultado observado está
+correto (BARR \textit{et al.}, 2015). O erro mais comum na automação de uma
+suíte sobre sistema que já existe é extrair o oráculo do próprio
+comportamento do sistema: roda-se a função, observa-se a saída e escreve-se
+essa saída como valor esperado. A suíte resultante fica verde e é incapaz de
+encontrar defeito, porque concorda com o código por construção.
+
+Nesta entrega o oráculo veio dos requisitos levantados na Entrega 1. Onde o
+sistema diverge do requisito, o teste afirma o requisito e falha --- e a falha
+é a informação. Para que isso não deixe a suíte permanentemente vermelha,
+usa-se o marcador \texttt{xfail} do pytest com a opção \texttt{strict}: o teste
+é esperado falhar; se passar a ter sucesso, o resultado é reportado como
+\texttt{XPASS} e a suíte falha, avisando que o defeito foi corrigido e o
+marcador deve sair. É o que mantém o verde significando alguma coisa.
+
+\subsection{Dublês de teste}
+\label{sec:teoria-dubles}
+
+Dublê de teste é o termo que cobre objetos que substituem uma dependência real
+durante o teste --- \textit{stub}, \textit{mock}, \textit{fake} e
+\textit{spy} (MESZAROS, 2007). Substituir a fronteira de rede permite exercitar
+caminhos caros ou impossíveis de provocar de verdade, como a indisponibilidade
+do provedor, e remove da suíte de unidade a lentidão e a intermitência da rede.
+A regra é substituir a fronteira, nunca o módulo sob teste.
+
+\subsection{Cobertura de código e suas limitações}
+\label{sec:teoria-cobertura}
+
+Cobertura mede quanto do código foi executado pela suíte. É útil como detector
+de ausência --- código nunca executado certamente não foi testado --- e
+enganoso como medida de qualidade: a Entrega 1 já havia registrado que uma
+suíte com cobertura total pode não detectar defeito algum, porque executar uma
+linha não é o mesmo que verificar seu resultado. A cobertura é usada aqui como
+piso, não como meta.
+
+\subsection{Integração contínua}
+\label{sec:teoria-ci}
+
+Um conjunto de testes que só roda na máquina de quem o escreveu envelhece
+rápido. A integração contínua executa a suíte a cada alteração enviada ao
+repositório, em ambiente limpo, o que também verifica se as instruções de
+instalação estão corretas --- um teste do próprio documento de instalação.
+
+% =============================================================================
+\section{Sistema sob Teste e Escopo}
+\label{sec:sistema}
+
+O sistema é o portal da Equipe Baja UEA, publicado em
+\url{https://bajauea.vercel.app}, o mesmo da Entrega 1. Trata-se de uma
+aplicação de página única em React, com roteamento no cliente, autenticação
+pelo Firebase Authentication e persistência no Cloud Firestore. O formulário de
+contato envia mensagens por uma interface externa.
+
+O pacote JavaScript em produção é o \texttt{index-B3jeKXNN.js} --- exatamente o
+mesmo verificado em setembro. O sistema não mudou entre as duas entregas, de
+modo que todos os defeitos relatados na Entrega 1 continuam abertos, e os
+resultados são diretamente comparáveis.
+
+\subsection{Escopo da automação}
+
+Nem todo caso manual da Entrega 1 foi automatizado, e essa escolha foi
+deliberada. Automatizou-se o que tem risco associado e tende a regredir:
+autenticação, autorização e entrada de dados do usuário. Deixou-se de fora
+conteúdo institucional estático --- contagem de membros, texto de áreas,
+galeria do histórico ---, cujo custo de automação supera o risco que mitiga, e
+que segue coberto pelos casos manuais.
+
+\begin{table}[H]
+  \centering
+  \caption[Escopo da automação]{O que foi e o que não foi automatizado.}
+  \label{tab:escopo}
+  \begin{tabularx}{\textwidth}{lYl}
+    \toprule
+    \textbf{Área} & \textbf{Justificativa} & \textbf{Situação} \\
+    \midrule
+    Autenticação (RF-08)            & porta de entrada da área interna & automatizada \\
+    Controle de acesso (RF-09, RF-10) & separa o público dos dados internos & automatizada \\
+    Formulário de contato (RF-07)   & canal de captação; entrada do usuário & automatizada \\
+    Proteção dos dados (RNF-03)     & verificável só no nível de serviço & automatizada \\
+    Rota inexistente (RF-11)        & afeta quem chega de fora & automatizada \\
+    Indicadores e listagens (RF-02, RF-03) & conteúdo estático, baixo risco & manual \\
+    Acordeão e galeria (RF-04, RF-05) & componente visual, baixo risco & manual \\
+    Responsividade (RNF-01)         & exige dispositivo real para valer & manual \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Restrições mantidas da Entrega 1}
+
+Dois limites registrados em setembro seguem valendo e moldaram a suíte. Não há
+conta de teste fornecida pela equipe (risco R1), de modo que nenhum fluxo
+autenticado é exercitado e a suíte nunca usa credencial real --- os caminhos
+negativos empregam endereços reconhecidamente inexistentes no domínio
+reservado \texttt{example.com}. E o envio do formulário de contato dispara
+correio eletrônico real para a caixa da equipe (risco R2), de modo que os
+testes param na fronteira da validação, sem concluir o envio.
+
+% =============================================================================
+\section{Metodologia e Arquitetura da Suíte}
+\label{sec:metodologia}
+
+\subsection{Ferramentas}
+
+\begin{table}[H]
+  \centering
+  \caption[Ferramentas utilizadas]{Ferramentas e a razão de cada escolha.}
+  \label{tab:ferramentas}
+  \begin{tabularx}{\textwidth}{llY}
+    \toprule
+    \textbf{Necessidade} & \textbf{Ferramenta} & \textbf{Razão} \\
+    \midrule
+    Condução do navegador & Selenium 4.53 & ferramenta adotada na disciplina; opção prevista no enunciado \\
+    Execução dos testes   & pytest 9.2    & executor único para as três suítes, com parametrização e marcadores \\
+    Requisições HTTP      & \texttt{requests}, com alternativa em \texttt{urllib} & ver Subseção~\ref{sec:metodologia-http} \\
+    Dublês                & \texttt{unittest.mock} & biblioteca padrão; dispensa dependência adicional \\
+    Evidência             & JUnit XML do pytest & formato previsto no enunciado, legível por ferramenta \\
+    Integração contínua   & GitHub Actions & executa as suítes a cada envio \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Organização do repositório}
+
+A suíte espelha a separação por nível, e os módulos de apoio ficam fora das
+pastas de teste, para que possam ser eles próprios testados.
+
+\begin{lstlisting}[style=terminal]
+entrega2/
+|-- suporte/              modulos de apoio (alvo dos testes de unidade)
+|   |-- config.py         enderecos e tempos, sobrescritiveis por ambiente
+|   |-- rotas.py          mapa de rotas e a regra de acesso do RF-09
+|   |-- validacao.py      oraculo executavel da validacao do RF-07
+|   |-- firebase.py       cliente do back-end (dependencia isolada por mock)
+|   `-- http_cliente.py   cliente HTTP da suite de API
+|-- tests_ui/             3 fluxos criticos (Selenium)
+|   `-- paginas/          Page Objects -- seletores num lugar so
+|-- tests_api/            7 operacoes de API (pytest)
+|-- tests_unidade/        testes dos modulos de suporte
+|-- evidencias/           relatorios de execucao
+`-- .github/workflows/    pipeline de integracao continua
+\end{lstlisting}
+
+\subsection{Independência entre testes}
+
+Cada teste de interface recebe um navegador novo, criado e descartado pela
+\textit{fixture} \texttt{navegador}. Isso torna a suíte mais lenta --- é a maior
+parte dos dois minutos e meio --- e é o preço da independência: nenhum teste
+herda sessão, cache ou estado de outro, e qualquer teste pode rodar sozinho.
+
+\subsection{Nenhuma espera fixa}
+\label{sec:metodologia-espera}
+
+Não há uma única chamada de espera fixa em toda a suíte. Toda sincronização
+passa por espera explícita com condição. Um caso ilustra por que isso importa:
+a tela de eventos termina sua carga em um de dois estados --- ``nenhum evento
+cadastrado'' ou ``não foi possível carregar''---, conforme o tempo de resposta
+do banco. Esperar um prazo fixo produziria um teste que passa na máquina rápida
+e falha na lenta. A suíte espera o \textbf{desfecho}:
+
+\begin{lstlisting}[style=codigo]
+desfecho = pagina.esperar_um_dos_textos(
+    ["Nenhum evento cadastrado", "Nao foi possivel carregar"]
+)
+assert desfecho is not None, f"a carga nao terminou: {pagina.texto_da_pagina!r}"
+\end{lstlisting}
+
+\subsection{Seletores estáveis}
+
+Os seletores preferem atributos estruturais a texto visível. A razão foi
+descoberta durante a construção: o teste que localizava o menu lateral pelo
+texto ``GESTÃO DE EQUIPE'' falhava, embora a tela mostrasse exatamente isso. O
+documento guarda \texttt{"Gestão de Equipe"}; o que está em maiúsculas é efeito
+de uma regra de estilo. O seletor passou a ser o atributo
+\texttt{[data-sidebar]}, que não depende nem do texto nem do estilo.
+
+\subsection{Cliente HTTP com alternativa}
+\label{sec:metodologia-http}
+
+A biblioteca \texttt{requests} está declarada nas dependências, conforme o
+enunciado indica. O cliente, porém, recorre à \texttt{urllib} da biblioteca
+padrão quando ela não está instalada. A decisão é deliberada: o critério de
+avaliação penaliza suíte que não executa, e a alternativa garante execução em
+qualquer ambiente com Python. A escolha fica isolada em um módulo, e os testes
+enxergam sempre a mesma estrutura de resposta.
+
+% =============================================================================
+\section{Suíte de Interface}
+\label{sec:ui}
+
+Trinta testes sobre três fluxos. O sistema não possui cadastro nem compra ---
+os exemplos citados no enunciado ---, de modo que os fluxos críticos foram
+escolhidos pela tabela de itens a testar da Entrega 1, que já os ordenava por
+criticidade.
+
+\begin{table}[H]
+  \centering
+  \caption[Fluxos críticos automatizados]{Os três fluxos críticos e sua cobertura.}
+  \label{tab:fluxos}
+  \begin{tabularx}{\textwidth}{lYcc}
+    \toprule
+    \textbf{Fluxo} & \textbf{Por que é crítico} & \textbf{Testes} & \textbf{Casos manuais} \\
+    \midrule
+    Autenticação de membro & porta de entrada única da área interna & 7 & CT-018 a CT-021 \\
+    Controle de acesso     & separa o site público dos dados internos & 13 & CT-023 a CT-028 \\
+    Contato e patrocínio   & canal de conversão de patrocinador e candidato & 10 & CT-012 a CT-017 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Fluxo 1 --- Autenticação}
+
+Cobre o formulário vazio barrado no cliente, a credencial que não confere, o
+endereço malformado, a senha abaixo do mínimo e a verificação de que uma
+tentativa falha não deixa sessão aberta. Inclui ainda um teste do requisito
+RNF-04: a mensagem de erro não pode revelar se a conta existe. Como não há
+conta de teste, comparam-se dois endereços inexistentes distintos --- a
+resposta tem de ser indistinguível.
+
+\subsection{Fluxo 2 --- Controle de acesso}
+
+É o fluxo com mais testes, e o que contém os defeitos mais graves. Três testes
+verificam que as rotas de gestão redirecionam o visitante sem sessão, e passam.
+Três afirmam a mesma regra para as rotas operacionais e falham, documentando o
+DEF-001. Para cada um destes há um teste de evidência que passa e registra o
+comportamento observado, de modo que o relatório de execução mostre o defeito
+em vez de um \texttt{xfail} silencioso.
+
+\subsection{Fluxo 3 --- Contato}
+
+Verifica o formulário vazio, três classes de endereço inválido que o sistema
+recusa corretamente, e duas que ele aceita indevidamente --- os defeitos
+DEF-004 e DEF-005. O oráculo não é o comportamento do sistema: é o módulo
+\texttt{suporte/validacao.py}, que codifica o que o requisito RF-07 exige. Onde
+os dois discordam, está o defeito.
+
+% =============================================================================
+\section{Suíte de API}
+\label{sec:api}
+
+Dezoito testes sobre sete operações --- o enunciado exigia cinco. Seis das sete
+incluem cenário de erro.
+
+\begin{table}[H]
+  \centering
+  \caption[Operações de API cobertas]{As sete operações, o que cada uma verifica e o resultado.}
+  \label{tab:api}
+  \small
+  \begin{tabularx}{\textwidth}{clYl}
+    \toprule
+    \textbf{\#} & \textbf{Operação} & \textbf{Verifica} & \textbf{Resultado} \\
+    \midrule
+    1 & \texttt{GET /} & estado 200, tipo do conteúdo, corpo & \stPassou \\
+    2 & \texttt{GET /assets/index-*.js} & estado, tipo, tamanho, política de cache & \stPassou \\
+    3 & \texttt{GET /<inexistente>} & estado e corpo; cenário negativo & \stPassou \\
+    4 & \texttt{POST signInWithPassword} & 400, código de erro, ausência de token & \stPassou \\
+    5 & \texttt{POST signInWithPassword} (malformado) & 400, estrutura do corpo de erro & \stPassou \\
+    6 & \texttt{GET /documents/eventos} & negação de leitura anônima & \stPassou \\
+    7 & \texttt{GET /documents/users} & negação de leitura anônima & \stXfail~(DEF-009) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Asserções resistentes a mudança do provedor}
+
+As asserções sobre o código de erro de autenticação não fixam uma única cadeia
+de caracteres. O provedor já consolidou \texttt{EMAIL\_NOT\_FOUND} e
+\texttt{INVALID\_PASSWORD} em \texttt{INVALID\_LOGIN\_CREDENTIALS} uma vez, sem
+aviso; um teste preso a uma dessas cadeias quebraria sem que o sistema sob
+teste tivesse mudado. A asserção verifica pertinência a um conjunto de códigos
+conhecidos, o que preserva o poder de detecção sem a fragilidade.
+
+% =============================================================================
+\section{Suíte de Unidade, Dublês e Desenvolvimento Guiado por Testes}
+\label{sec:unidade}
+
+Sessenta e três testes sobre três módulos de apoio, executando em dois décimos
+de segundo e sem rede.
+
+\begin{table}[H]
+  \centering
+  \caption[Suíte de unidade]{Módulos de apoio e sua cobertura.}
+  \label{tab:unidade}
+  \begin{tabularx}{\textwidth}{lYcc}
+    \toprule
+    \textbf{Módulo} & \textbf{O que codifica} & \textbf{Testes} & \textbf{Cobertura} \\
+    \midrule
+    \texttt{suporte/rotas.py}     & mapa de rotas e a regra do RF-09 & 27 & 100\,\% \\
+    \texttt{suporte/validacao.py} & oráculo executável do RF-07 & 25 & 100\,\% \\
+    \texttt{suporte/firebase.py}  & contrato do back-end & 11 & 100\,\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Isolamento da dependência externa}
+
+A dependência isolada é a \textbf{rede}. O módulo \texttt{suporte/firebase.py} é
+testado com \texttt{unittest.mock.patch} substituindo o cliente HTTP, o que
+permite verificar a montagem da requisição --- endereço, chave do projeto,
+corpo --- e a leitura da resposta sem tocar a rede. Permite também exercitar
+caminhos caros de provocar de verdade: um estado 503 do provedor, um corpo de
+erro fora do formato esperado e um corpo que não é sequer JSON válido, como
+acontece quando um servidor intermediário devolve HTML.
+
+\subsection{Desenvolvimento guiado por testes}
+
+Duas funcionalidades foram construídas pelo ciclo \textit{red-green-refactor},
+com o histórico preservado em commits. O commit vermelho foi feito com os
+testes falhando de fato --- o módulo ainda não existia, e a falha registrada na
+mensagem é o \texttt{ImportError} correspondente.
+
+\begin{table}[H]
+  \centering
+  \caption[Evidência do ciclo red-green-refactor]{Commits das duas funcionalidades construídas por TDD.}
+  \label{tab:tdd}
+  \small
+  \begin{tabularx}{\textwidth}{lYY}
+    \toprule
+    \textbf{Etapa} & \textbf{\texttt{suporte/rotas.py}} & \textbf{\texttt{suporte/validacao.py}} \\
+    \midrule
+    Vermelho & \texttt{test(rotas): RED --- mapa de rotas do RF-09 ainda nao existe} & \texttt{test(validacao): RED --- oraculo executavel do RF-07 ainda nao existe} \\
+    Verde & \texttt{feat(rotas): GREEN --- implementa o mapa de rotas e a regra do RF-09} & \texttt{feat(validacao): GREEN --- implementa o oraculo executavel do RF-07} \\
+    Refatoração & \texttt{refactor(rotas): tabela unica rota->categoria, sem mudar comportamento} & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Rastreabilidade}
+\label{sec:rastreabilidade}
+
+Cada teste automatizado liga-se ao caso manual da Entrega 1 que implementa. A
+matriz completa, teste a teste, está no arquivo \texttt{RASTREABILIDADE.md} do
+repositório; a Tabela~\ref{tab:rastreabilidade} consolida por requisito.
+
+\begin{table}[H]
+  \centering
+  \caption[Rastreabilidade por requisito]{Cobertura automatizada dos requisitos da Entrega 1.}
+  \label{tab:rastreabilidade}
+  \small
+  \begin{tabularx}{\textwidth}{lYlY}
+    \toprule
+    \textbf{Req.} & \textbf{Descrição} & \textbf{Autom.} & \textbf{Onde} \\
+    \midrule
+    RF-01  & navegação e rotas              & sim & API, operações 1 e 2 \\
+    RF-02  & indicadores da página inicial  & não & conteúdo estático \\
+    RF-03  & listagem de membros            & não & conteúdo estático \\
+    RF-04  & acordeão de áreas              & não & componente visual \\
+    RF-05  & galeria filtrável              & não & componente visual \\
+    RF-06  & processo seletivo              & não & CT-029 segue manual \\
+    RF-07  & formulário de contato          & sim & UI fluxo 3; unidade \\
+    RF-08  & autenticação                   & sim & UI fluxo 1; API 4 e 5 \\
+    RF-09  & controle de acesso             & sim & UI fluxo 2; API 3b; unidade \\
+    RF-10  & painel do membro               & sim & UI fluxo 2 \\
+    RF-11  & página de rota inexistente     & sim & API, operação 3 \\
+    RNF-01 & responsividade                 & não & exige dispositivo real \\
+    RNF-02 & retorno visual                 & sim & UI fluxos 1 e 3 \\
+    RNF-03 & proteção dos dados             & sim & API, operações 6 e 7 \\
+    RNF-04 & erro que não revela contas     & sim & UI fluxo 1; API 4b \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Nove dos quinze requisitos passaram a ter verificação automatizada. Dois casos
+de teste são novos, por alcançarem superfície que o teste manual não alcançava:
+a política de cache do pacote JavaScript e, sobretudo, a leitura anônima das
+coleções do banco de dados --- o caso que revelou o DEF-009.
+
+% =============================================================================
+\section{Resultados da Execução}
+\label{sec:resultados}
+
+A execução completa ocorreu em 9 de dezembro de 2026, em Google Chrome 158
+sobre Linux, contra o ambiente de produção.
+
+\begin{table}[H]
+  \centering
+  \caption[Resultados por suíte]{Resultados da execução completa.}
+  \label{tab:resultados}
+  \begin{tabularx}{\textwidth}{lccccY}
+    \toprule
+    \textbf{Suíte} & \textbf{Testes} & \textbf{Passou} & \textbf{xfail} & \textbf{Falhou} & \textbf{Tempo} \\
+    \midrule
+    Interface (Selenium) & 30  & 25  & 5 & 0 & 2 min 37 s \\
+    API (pytest)         & 18  & 17  & 1 & 0 & 9 s \\
+    Unidade (sem rede)   & 63  & 63  & 0 & 0 & 0,2 s \\
+    \midrule
+    \textbf{Total}       & \textbf{111} & \textbf{105} & \textbf{6} & \textbf{0} & \textbf{2 min 37 s} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xbar stacked, bar width=7mm,
+      width=0.82\textwidth, height=4.6cm,
+      xmin=0, xmax=120,
+      xlabel={Testes},
+      symbolic y coords={Unidade, API, Interface},
+      ytick=data,
+      axis line style={cinzaclaro},
+      tick style={draw=none},
+      xmajorgrids, grid style={cinzaclaro},
+      legend style={at={(0.5,-0.42)}, anchor=north, legend columns=2, draw=none},
+      every axis plot/.append style={draw=none},
+    ]
+      \addplot[fill=stpass] coordinates {(63,Unidade) (17,API) (25,Interface)};
+      \addplot[fill=stfail] coordinates {(0,Unidade) (1,API) (5,Interface)};
+      \legend{Passou, Falha esperada (defeito aberto)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Resultados por suíte]{Distribuição dos 111 testes. Nenhuma falha
+  inesperada e nenhum erro; as seis falhas esperadas documentam defeitos
+  abertos do sistema.}
+  \label{fig:resultados}
+\end{figure}
+
+\subsection{Os seis testes de falha esperada}
+
+\begin{table}[H]
+  \centering
+  \caption[Testes que documentam defeitos]{Testes marcados como falha esperada e o defeito que documentam.}
+  \label{tab:xfail}
+  \small
+  \begin{tabularx}{\textwidth}{Yll}
+    \toprule
+    \textbf{Teste} & \textbf{Defeito} & \textbf{Severidade} \\
+    \midrule
+    \texttt{test\_colecao\_users\_deveria\_negar\_leitura\_anonima} & DEF-009 & Crítica \\
+    \texttt{test\_rota\_operacional\_tambem\_}\\\texttt{deveria\_redirecionar[/admin/eventos]} & DEF-001 & Crítica \\
+    \texttt{test\_rota\_operacional\_tambem\_}\\\texttt{deveria\_redirecionar[/admin/perfil]} & DEF-001 & Crítica \\
+    \texttt{test\_rota\_operacional\_tambem\_}\\\texttt{deveria\_redirecionar[/admin/meus-horarios]} & DEF-001 & Crítica \\
+    \texttt{test\_email\_sem\_dominio\_de\_topo\_deveria\_ser\_recusado} & DEF-004 & Média \\
+    \texttt{test\_campos\_so\_com\_espacos\_deveriam\_ser\_recusados} & DEF-005 & Média \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Cobertura de código}
+
+\begin{table}[H]
+  \centering
+  \caption[Cobertura dos módulos de apoio]{Cobertura de comandos, medida sobre a suíte de unidade.}
+  \label{tab:cobertura}
+  \begin{tabularx}{\textwidth}{lccY}
+    \toprule
+    \textbf{Módulo} & \textbf{Linhas} & \textbf{Cobertura} & \textbf{Observação} \\
+    \midrule
+    \texttt{rotas.py}        & 21 & 100\,\% & alvo da suíte de unidade \\
+    \texttt{validacao.py}    & 24 & 100\,\% & alvo da suíte de unidade \\
+    \texttt{firebase.py}     & 27 & 100\,\% & alvo da suíte de unidade \\
+    \texttt{config.py}       & 14 & 92\,\%  & ramo usado só pela suíte de API \\
+    \texttt{http\_cliente.py}& 68 & 45\,\%  & exercitado pela suíte de API, não pela de unidade \\
+    \midrule
+    \textbf{Total}           & \textbf{154} & \textbf{75\,\%} & meta do enunciado: 70\,\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Os três módulos que a suíte de unidade tem por alvo estão em cobertura total. O
+cliente HTTP fica em 45\,\% porque não é alvo dela: quem o exercita é a suíte de
+API, com rede de verdade. As linhas descobertas correspondem ao ramo da
+biblioteca \texttt{requests}, que neste ambiente não está instalada --- o
+cliente usa o ramo alternativo descrito na Subseção~\ref{sec:metodologia-http}.
+A rigor, portanto, a cobertura real do módulo é maior do que a tabela sugere, e
+o número isolado ilustra bem a limitação discutida na
+Subseção~\ref{sec:teoria-cobertura}.
+
+% =============================================================================
+\section{DEF-009 --- Defeito Descoberto pela Automação}
+\label{sec:def009}
+
+O resultado mais importante desta entrega não estava previsto no plano. A
+operação 7 da suíte de API --- escrita apenas por simetria com a operação 6,
+para verificar que todas as coleções do banco respeitam a mesma regra ---
+revelou um defeito crítico de exposição de dados pessoais.
+
+\begin{table}[H]
+  \centering
+  \caption[Relatório do defeito DEF-009]{Relatório do defeito, no formato adotado na Entrega 1.}
+  \label{tab:def009}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries\small}p{3.3cm}>{\small}Y@{}}
+    \toprule
+    \rowcolor{fichabg}\multicolumn{2}{@{}l@{}}{\rule{0pt}{11pt}\textbf{DEF-009} --- Coleção \texttt{users} legível sem autenticação}\\
+    \midrule
+    \defeitocampo{Severidade}{Crítica}
+    \defeitocampo{Prioridade}{Máxima}
+    \defeitocampo{Status}{Aberto}
+    \defeitocampo{Requisito}{RNF-03 --- dados restritos devem ser protegidos por regras no servidor}
+    \defeitocampo{Caso de teste}{CT-N02 (novo)}
+    \defeitocampo{Ambiente}{Produção; interface REST do Cloud Firestore; sem token de autenticação}
+    \defeitocampo{Passos}{%
+      \begin{passos}
+        \item Obter o identificador do projeto no pacote JavaScript público do portal.
+        \item Emitir \texttt{GET} para a coleção \texttt{users}, sem cabeçalho de autorização.
+        \item Repetir para a coleção \texttt{eventos}.
+      \end{passos}}
+    \defeitocampo{Esperado}{As duas coleções respondem \texttt{403 PERMISSION\_DENIED}, conforme o RNF-03.}
+    \defeitocampo{Obtido}{\texttt{eventos} responde \texttt{403} --- correto. \texttt{users} responde \textbf{\texttt{200 OK}} e devolve \textbf{36 documentos}, um por membro ativo, com os campos \texttt{name}, \texttt{email}, \texttt{birthDate}, \texttt{course}, \texttt{nickname}, \texttt{bio}, \texttt{photoURL}, \texttt{role} e \texttt{area}.}
+    \defeitocampo{Evidência}{\texttt{tests\_api/test\_firestore.py}, testes \texttt{test\_evidencia\_do\_def\_009\_*}}
+    \defeitocampo{Causa provável}{Regras de segurança escritas coleção a coleção; a de \texttt{users} ficou permissiva, provavelmente para que a página pública da equipe listasse os membros sem exigir autenticação. A página precisa de \texttt{name}, \texttt{role} e \texttt{area}; a regra libera o documento inteiro.}
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Impacto}
+
+Nome completo, endereço de correio eletrônico e data de nascimento de trinta e
+seis estudantes ficam legíveis por qualquer pessoa na internet. Não é preciso
+burlar nada: o identificador do projeto é público por construção, pois viaja no
+pacote entregue ao navegador de cada visitante, e a única barreira prevista ---
+as regras do banco --- não foi aplicada a esta coleção. O conjunto nome,
+endereço eletrônico e data de nascimento é material corrente em tentativas de
+fraude de identidade, e constitui dado pessoal de terceiros. A severidade supera
+a do DEF-001, que até esta entrega era o defeito mais grave do projeto.
+
+\subsection{Correção sugerida}
+
+\begin{enumerate}
+  \item Imediato: restringir a leitura da coleção \texttt{users} a usuário autenticado.
+  \item Para manter pública a página da equipe: publicar uma coleção separada
+        apenas com os campos de exibição, mantendo os campos pessoais sob regra
+        restrita.
+  \item Revisar as regras de todas as coleções, e não apenas das duas que o
+        pacote referencia e que esta suíte verifica.
+\end{enumerate}
+
+\subsection{Cuidado com a própria evidência}
+
+Nenhum teste desta suíte imprime conteúdo de documento. As asserções que
+comprovam o defeito usam \textbf{contagem de documentos e nomes de campo}, nunca
+valores. A primeira versão do teste comparava o corpo da resposta e fazia
+aparecer um endereço real de membro na saída de falha; foi reescrita. Um
+relatório de execução que circula por repositório e por correio eletrônico não
+pode se tornar ele próprio um vazamento.
+
+% =============================================================================
+\section{Análise e Discussão dos Resultados}
+\label{sec:analise}
+
+\subsection{A automação alcançou o que o teste manual não alcançava}
+
+A Entrega 1 concluiu que o requisito RNF-03 estava atendido, e escreveu que o
+DEF-001 se limitava à interface porque ``a camada de dados permaneceu
+protegida''. Esta entrega mostra que a conclusão estava errada, e o motivo é
+instrutivo: o teste manual observou a camada de dados \textbf{através do
+navegador}, e o navegador só consultava a coleção de que a tela aberta
+precisava. A coleção \texttt{users} nunca era requisitada em uma tela de
+visitante, e por isso nunca apareceu.
+
+A suíte de API consulta coleção por coleção, direto na fonte. A inconsistência
+apareceu no primeiro teste parametrizado --- não por engenhosidade, mas porque
+o nível de teste escolhido alcança uma superfície que o outro não alcança. É um
+argumento concreto a favor de testar abaixo da interface, e vale mais pela
+cobertura de superfície do que pela velocidade.
+
+\subsection{O custo de uma suíte que esconde defeito}
+
+Seis testes afirmam a regra correta e falham. A tentação, ao automatizar sobre
+um sistema que já existe, é ajustá-los até ficarem verdes --- escrever ``a tela
+aparece'' onde o requisito diz ``a tela deveria redirecionar''. Seria o erro de
+extrair o oráculo do código, discutido na Subseção~\ref{sec:teoria-oraculo}: a
+suíte ficaria verde e cega.
+
+Com \texttt{xfail} estrito, a correção de qualquer um desses defeitos faz o
+teste reportar \texttt{XPASS} e a suíte falhar, avisando que o marcador precisa
+sair. O verde continua significando alguma coisa, e o defeito permanece visível
+no relatório de execução.
+
+\subsection{Fragilidade: três decisões e o que as motivou}
+
+Nenhuma das três decisões contra fragilidade foi tomada a priori; todas vieram
+de uma falha observada durante a construção. O seletor por atributo estrutural
+veio do teste que procurava ``GESTÃO DE EQUIPE'' e não encontrava, porque o
+texto em maiúsculas era efeito de estilo. A espera pelo desfecho veio do teste
+que lia a tela enquanto ela ainda dizia ``Buscando eventos''. E a asserção sobre
+conjunto de códigos de erro veio da constatação de que o provedor já havia
+alterado essas cadeias uma vez. A suíte ficou menos acoplada à implementação
+depois de cada uma.
+
+\subsection{Limitações}
+
+Os fluxos internos autenticados continuam sem cobertura, em qualquer nível:
+salvar horários, editar perfil e cadastrar evento nunca foram exercitados, nem
+manual nem automaticamente, por falta de conta de teste. O envio real do
+formulário de contato também segue descoberto, porque concluí-lo dispararia
+correio para a caixa da equipe. Os dois pontos cegos são os mesmos de setembro
+e só se resolvem com ambiente de homologação e credenciais de teste --- o que
+reforça que são limitações de contexto, e não de ferramenta.
+
+A suíte verifica as duas coleções que o pacote JavaScript referencia. Se
+existirem outras no mesmo projeto, elas não são alcançadas, e a recomendação de
+revisar todas as regras permanece.
+
+\subsection{Comparação com a Entrega 1}
+
+\begin{table}[H]
+  \centering
+  \caption[Comparação entre as duas entregas]{O que mudou da verificação manual para a automatizada.}
+  \label{tab:comparacao}
+  \begin{tabularx}{\textwidth}{lYY}
+    \toprule
+    \textbf{Aspecto} & \textbf{Entrega 1 (manual)} & \textbf{Entrega Única (automatizada)} \\
+    \midrule
+    Casos             & 30 projetados, 27 executados & 111 testes, 111 executados \\
+    Tempo de execução & dois dias de trabalho & 2 min 37 s \\
+    Repetibilidade    & depende de quem executa & idêntica a cada execução \\
+    Defeitos          & 8 encontrados & os 8 confirmados, 1 novo \\
+    Superfície        & o que a interface exibe & interface, serviço e unidade \\
+    Custo de repetir  & integral a cada execução & um comando \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Conclusão}
+\label{sec:conclusao}
+
+Os objetivos foram cumpridos: três fluxos críticos de interface e sete
+operações de API automatizadas, rastreadas aos casos manuais da Entrega 1,
+documentadas para execução sem passos escondidos e acompanhadas de evidência
+gerada pela própria ferramenta. A suíte executa em dois minutos e meio, sem
+falhas nem erros, e seis testes documentam defeitos abertos sem deixar a suíte
+permanentemente vermelha.
+
+O resultado que mais importa, porém, não estava no plano. Um teste escrito por
+simetria revelou que a coleção de membros do banco de dados é legível sem
+autenticação, expondo nome, endereço eletrônico e data de nascimento de trinta
+e seis estudantes. O defeito é mais grave que qualquer um dos oito relatados em
+setembro, e contradiz uma conclusão daquela entrega --- não por descuido de
+quem a escreveu, mas porque o nível de teste então empregado não tinha como
+alcançar aquela superfície.
+
+Recomenda-se, por ordem de prioridade: corrigir o DEF-009, restringindo a
+leitura da coleção de membros e revisando as regras de todas as coleções;
+corrigir o DEF-001, movendo as rotas operacionais para dentro da guarda de
+autenticação, com reexecução dos seis testes correspondentes; e tratar os
+defeitos de validação do formulário de contato em uma única revisão do
+componente. Para a continuidade do trabalho, seguem pendentes as credenciais de
+teste e o ambiente de homologação que permitiriam cobrir os fluxos internos ---
+hoje a maior área sem verificação do sistema.
+
+% =============================================================================
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+% Lista de referências em alinhamento à esquerda: evita que nomes compostos
+% sem ponto de hifenização (Addison-Wesley) estourem a margem ao justificar.
+\begin{itemize}\raggedright
+  \item BARR, E. T.; HARMAN, M.; McMINN, P.; SHAHBAZ, M.; YOO, S. The oracle
+        problem in software testing: a survey. \textit{IEEE Transactions on
+        Software Engineering}, v.~41, n.~5, p.~507--525, 2015.
+  \item COHN, M. \textit{Succeeding with Agile: Software Development Using
+        Scrum}. Boston: Addison-Wesley, 2009.
+  \item FOWLER, M. \textit{PageObject}. 2013. Disponível em:
+        \url{https://martinfowler.com/bliki/PageObject.html}.
+  \item ISTQB. \textit{Certified Tester Foundation Level Syllabus}, v4.0. 2023.
+        Disponível em: \url{https://www.istqb.org/}.
+  \item MESZAROS, G. \textit{xUnit Test Patterns: Refactoring Test
+        Code}. Boston: Addison-Wesley, 2007.
+  \item MYERS, G. J.; SANDLER, C.; BADGETT, T. \textit{The Art of Software
+        Testing}. 3.~ed. Hoboken: John Wiley \& Sons, 2011.
+  \item OWASP FOUNDATION. \textit{OWASP Top 10:2021 --- A01 Broken Access
+        Control}. 2021. Disponível em:
+        \url{https://owasp.org/Top10/A01_2021-Broken_Access_Control/}.
+  \item PRESSMAN, R. S.; MAXIM, B. R. \textit{Engenharia de Software: uma
+        abordagem profissional}. 8.~ed. Porto Alegre: AMGH, 2016.
+  \item SOMMERVILLE, I. \textit{Engenharia de Software}. 10.~ed. São Paulo:
+        Pearson, 2018.
+  \item Documentação oficial: Selenium WebDriver, pytest, Google Cloud Firestore
+        Security Rules, Firebase Authentication REST API.
+\end{itemize}
+
+\end{document}

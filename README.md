@@ -106,6 +106,14 @@ comportamento observado, de modo que o relatório de execução mostre o defeito
 
 ---
 
+## Relatório técnico
+
+O relatório completo da entrega, em PDF, está em
+**[`relatorio/EntregaUnica_Baniwa_TestesAutomatizados_BajaUEA.pdf`](relatorio/EntregaUnica_Baniwa_TestesAutomatizados_BajaUEA.pdf)**
+(25 páginas): fundamentação, arquitetura da suíte, rastreabilidade, resultados
+de execução, o relatório do defeito DEF-009 e a análise crítica. A fonte LaTeX
+está em `relatorio/relatorio.tex`; recompile com `relatorio/compilar.sh`.
+
 ## Rastreabilidade
 
 A matriz completa está em **[`RASTREABILIDADE.md`](RASTREABILIDADE.md)**: cada
