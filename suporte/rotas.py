@@ -44,15 +44,18 @@ ROTAS_OPERACIONAIS = (
 )
 
 
+#: Tabela única rota -> categoria. Deriva das tuplas acima para que uma rota
+#: nova precise ser declarada em um lugar só.
+MAPA = {
+    **{rota: PUBLICA for rota in ROTAS_PUBLICAS},
+    **{rota: PROTEGIDA_POR_PAPEL for rota in ROTAS_PROTEGIDAS_POR_PAPEL},
+    **{rota: OPERACIONAL for rota in ROTAS_OPERACIONAIS},
+}
+
+
 def classificar(rota):
     """Devolve a categoria de uma rota: pública, do painel ou inexistente."""
-    if rota in ROTAS_PUBLICAS:
-        return PUBLICA
-    if rota in ROTAS_PROTEGIDAS_POR_PAPEL:
-        return PROTEGIDA_POR_PAPEL
-    if rota in ROTAS_OPERACIONAIS:
-        return OPERACIONAL
-    return INEXISTENTE
+    return MAPA.get(rota, INEXISTENTE)
 
 
 def exige_sessao(rota):
@@ -62,7 +65,7 @@ def exige_sessao(rota):
 
 def rotas_do_painel():
     """As seis rotas da área restrita, na ordem em que a Entrega 1 as lista."""
-    return list(ROTAS_PROTEGIDAS_POR_PAPEL) + list(ROTAS_OPERACIONAIS)
+    return [rota for rota in MAPA if exige_sessao(rota)]
 
 
 def destino_esperado_sem_sessao(rota):
