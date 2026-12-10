@@ -1,0 +1,63 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unidade-e-api:
+    name: Unidade e API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Testes de unidade (sem rede)
+        run: pytest tests_unidade -v --junitxml=resultado-unidade.xml
+
+      - name: Cobertura dos módulos de suporte
+        run: pytest tests_unidade --cov=suporte --cov-branch --cov-report=term-missing --cov-fail-under=70
+
+      - name: Testes de API
+        run: pytest tests_api -v --junitxml=resultado-api.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-unidade-api
+          path: resultado-*.xml
+
+  interface:
+    name: Interface (Selenium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # O runner do GitHub já traz Chrome e chromedriver; o Selenium Manager
+      # resolve o driver sozinho a partir da versão instalada.
+      - name: Testes de interface
+        run: pytest tests_ui -v --junitxml=resultado-ui.xml --html=relatorio-ui.html --self-contained-html
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-ui
+          path: |
+            resultado-ui.xml
+            relatorio-ui.html
