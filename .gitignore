@@ -18,3 +18,7 @@ relatorio/relatorio.pdf
 
 # Enunciado do professor: material de entrada, nao faz parte da entrega
 Entrega Única — Testes Funcionais Automatizados.pdf
+
+# Saida do `trace`: so' os modulos do projeto interessam como evidencia
+evidencias/cobertura/*.cover
+!evidencias/cobertura/suporte.*.cover
